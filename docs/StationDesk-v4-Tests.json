@@ -1,0 +1,722 @@
+[
+  {
+    "id": "T01",
+    "name": "Confirm the event sign-in model",
+    "stage": "Decision",
+    "test": "Record the organizer’s authorized sign-in model for the playing seats. Confirm permission for assigned accounts where required. For player sign-in, verify the assignment rule and clear remembered sessions at handover."
+  },
+  {
+    "id": "T02",
+    "name": "Map the ten existing Steam accounts",
+    "stage": "Control",
+    "test": "With approved test accounts, read the private assignment list back from the station. Verify one distinct profile per assigned seat and confirm each physical label. Ensure extra seats have no assignments. Test duplicates, truncation and a changed mapping."
+  },
+  {
+    "id": "T03",
+    "name": "First sign-in and recovery rehearsal",
+    "stage": "Local step",
+    "test": "Sign in once through Steam on each authorized seat. Confirm one Steam launch and the correct session after two cold boots. Explicitly sign out on a test PC and rehearse operator-assisted sign-in. Check sign-out at event close."
+  },
+  {
+    "id": "P01",
+    "name": "Collect clean game content on PC-01",
+    "stage": "Build",
+    "test": "Compare all six manifest hashes to an independent inventory. Rehash every CS2, VALORANT and Fortnite file. Confirm file counts and total bytes for each title against the inventory. Check for duplicate paths, launcher accounts, user data and personal configurations."
+  },
+  {
+    "id": "P02",
+    "name": "Build and deploy one complete Windows image",
+    "stage": "Build",
+    "test": "Build and deploy a clean, single-index Windows 11 Pro PL WIM. Verify the three game trees against the six manifests and the generated presets separately. Confirm the client opens from Start and desktop, the version marker matches and no second game download package is required."
+  },
+  {
+    "id": "P03",
+    "name": "CS2 recognized by Steam",
+    "stage": "Pilot",
+    "test": "On a clean deployment, confirm CS2 appears installed and playable in Steam after sign-in. Complete supported discovery and integrity checks if needed. Record any download, then start CS2 and reach the menu."
+  },
+  {
+    "id": "P04",
+    "name": "Fortnite recognized by Epic Games",
+    "stage": "Local step",
+    "test": "Open Epic under User after a clean deployment. Verify the installed launcher can recognize the per-user Fortnite directory. Record any scan, repair and download bytes. Launch into the lobby, close, reboot and repeat. A full reinstall fails this check."
+  },
+  {
+    "id": "P05",
+    "name": "VALORANT recognized by Riot Client",
+    "stage": "Local step",
+    "test": "Sign in locally, check the installed location in Riot Client and use supported discovery or repair if required. Confirm the launcher recognizes the deployed game and retains it after restart."
+  },
+  {
+    "id": "P06",
+    "name": "Vanguard and local VALORANT launch",
+    "stage": "Local step",
+    "test": "Allow the official Riot installer to provision Vanguard on a fresh machine. Complete requested restarts and check the service and driver. Open the client normally as User and enter VALORANT locally. Record whether elevation was one-time setup or recurs in ordinary play. Do not copy anti-cheat state."
+  },
+  {
+    "id": "P07",
+    "name": "Repeat the update cycle for all three titles",
+    "stage": "Pilot",
+    "test": "Use a real pending patch per title. Try the supported dashboard action first, then the official launcher manually if required. Confirm the queue finishes, the game launches and recognition survives restart. Record manual steps and data downloaded. No remote Fortnite or VALORANT launch."
+  },
+  {
+    "id": "C01",
+    "name": "Review the sanitized CS2 preset",
+    "stage": "Build",
+    "test": "Compare the 153 reviewed commands and 19 bindings to the prepared full configuration. After a fresh launch, confirm right-handed play, jump with Space and wheel down independently, and select the previous weapon with wheel up. Exclude old jumpthrow, quick-switch, C4 drop, personal data and hardware choices. Confirm the 13 graphics fields and opt-in match configs separately."
+  },
+  {
+    "id": "C02",
+    "name": "Apply the approved preset on a fresh deployment",
+    "stage": "Control",
+    "test": "Start from a new Steam profile. Verify the managed autoexec loads the full approved preset without a console command. After profile creation verify automatic quality-only application while CS2 is closed. Retain the original file, native resolution, aspect ratio, refresh rate and device settings. Record any manual Apply video step as an outstanding gap."
+  },
+  {
+    "id": "C03",
+    "name": "Check actual CS2 defaults after restarts",
+    "stage": "Pilot",
+    "test": "Compare every approved category in the CS2 menus on first applicable launch and after a second launch and cold boot. Check Steam Cloud conflicts, GPU and monitor compatibility, and restoration of originals. A file on disk alone is insufficient."
+  },
+  {
+    "id": "D01",
+    "name": "Hardware inventory and update candidates",
+    "stage": "Control",
+    "test": "Collect motherboard and device IDs, hardware revision, driver provider, installed version, missing devices and candidate versions per PC. Include graphics, chipset, Ethernet, audio and storage. Group matching hardware and show unresolved devices."
+  },
+  {
+    "id": "D02",
+    "name": "Offline storage and Ethernet support",
+    "stage": "Pilot",
+    "test": "Prepare signed drivers matched to the event hardware. If needed, supply storage support to both WinPE and installed Windows. Confirm the internal disk is detected and Ethernet works on the deployed PC before relying on dashboard access."
+  },
+  {
+    "id": "D03",
+    "name": "Vendor tools for detected hardware",
+    "stage": "Local step",
+    "test": "Stage official installers with the image where permitted. Offer NVIDIA App, AMD Software Adrenalin Edition and Intel Driver & Support Assistant only for applicable devices. Include the relevant AMD chipset or board package when needed. Use vendor-supported controls or show a local action."
+  },
+  {
+    "id": "D04",
+    "name": "Approved driver packages and offline fallback",
+    "stage": "Control",
+    "test": "For unsupported vendor automation or unreliable venue internet, cache signed, versioned packages with source, hash, hardware IDs and Windows compatibility. Retain the previous known-good version. Reject mismatched or untrusted packages."
+  },
+  {
+    "id": "D05",
+    "name": "Dashboard driver installation",
+    "stage": "Control",
+    "test": "Show current and proposed versions and source. Approve a pilot per hardware type, stage locally and install through a supported package interface. If interaction is required, show Needs local action. Recheck the active driver, device faults, Ethernet, display refresh and game launch after any restart."
+  },
+  {
+    "id": "W01",
+    "name": "Scan Windows Update by station",
+    "stage": "Control",
+    "test": "Have an authorized local station component scan the configured Windows update source. Show applicable KBs, revision, classification, source, device match and restart state. Distinguish an offline or failed scan from no updates."
+  },
+  {
+    "id": "W02",
+    "name": "Separate software, drivers and firmware",
+    "stage": "Control",
+    "test": "Separate Windows security and quality updates, optional or feature updates and driver offers. Send hardware offers to Drivers. Flag firmware, BIOS and uncertain items for separate review. Exclude these from routine bulk approval."
+  },
+  {
+    "id": "W03",
+    "name": "Coordinate automatic Windows driver delivery",
+    "stage": "Control",
+    "test": "Inspect effective policy and save its previous state. During managed maintenance, propose excluding drivers from routine quality updates where supported. Reconcile this with the existing pre-capture baseline. Detect policy conflicts, retain security servicing and restore the prior event policy on withdrawal."
+  },
+  {
+    "id": "W04",
+    "name": "Dashboard Windows update jobs",
+    "stage": "Control",
+    "test": "Preview and approve specific updates for idle stations. Track scan, download, install, restart required, failed and complete states per PC. Coordinate with Windows’ own update scheduling. Keep per-update results and rescan before marking an update complete."
+  },
+  {
+    "id": "W05",
+    "name": "Pilot rollout, restart control and recovery",
+    "stage": "Pilot",
+    "test": "Apply to both driver and Windows jobs. Start on one idle station per hardware type, then expand in batches. Recheck idle state before changes. Require explicit StationDesk restart approval. Warn about Windows restart deadlines. Pause on failure or lost contact, reconcile after reconnect and retain a tested recovery path."
+  },
+  {
+    "id": "M01",
+    "name": "Installation and shortcuts",
+    "stage": "Pilot",
+    "test": "Install as the standard operator. Open the dashboard from Start and the desktop and confirm the existing event is preserved."
+  },
+  {
+    "id": "M02",
+    "name": "Event prerequisites",
+    "stage": "Control",
+    "test": "Run Check prerequisites. Confirm the result reflects the operator, Windows PowerShell, OpenSSH and agent availability."
+  },
+  {
+    "id": "M03",
+    "name": "Event creation",
+    "stage": "Control",
+    "test": "Create a test event with reserved Ethernet and optional Wi-Fi addresses. Include the CS2 server address and port for the Join test."
+  },
+  {
+    "id": "M04",
+    "name": "Event key lifecycle",
+    "stage": "Control",
+    "test": "Create a passphrase-protected key using OpenSSH. Load it, unload it and reload it. Confirm the fingerprint stays consistent."
+  },
+  {
+    "id": "M05",
+    "name": "Public enrollment export",
+    "stage": "Control",
+    "test": "Export to a new USB folder. Confirm it contains public setup material only and the correct event fingerprint."
+  },
+  {
+    "id": "M06",
+    "name": "Identity review and trust",
+    "stage": "Control",
+    "test": "Inspect one public identity and a folder. Compare physical seat, full station fingerprint, IP and MAC. Confirm only approved seats enter the roster."
+  },
+  {
+    "id": "M07",
+    "name": "Identity conflicts",
+    "stage": "Control",
+    "test": "Check duplicate or conflicting test identities. Confirm they cannot silently replace a trusted seat."
+  },
+  {
+    "id": "M08",
+    "name": "Roster and teams",
+    "stage": "Control",
+    "test": "Check PC-01 to PC-05 in A, PC-06 to PC-10 in B and PC-11 to PC-15 in Extra. Compare the roster with the physical seat list."
+  },
+  {
+    "id": "M09",
+    "name": "Selection and confirmations",
+    "stage": "Control",
+    "test": "Select one, several, a team and all seats. Deselect the focused PC on Games. Detail, highlighted seats, confirmation and actual recipients must match. Clear selection, change the roster while a dialog is open, then cancel. No stale recipient may receive a request."
+  },
+  {
+    "id": "M10",
+    "name": "Live station cards",
+    "stage": "Control",
+    "test": "Compare player, processes, last reading, CPU trend and pending, online, review, offline and stale states with a test PC."
+  },
+  {
+    "id": "M11",
+    "name": "Polling controls",
+    "stage": "Control",
+    "test": "Test manual Refresh, pause, resume and automatic polling around 30 seconds. Confirm a reading expires after two minutes."
+  },
+  {
+    "id": "M12",
+    "name": "Automatic network choice",
+    "stage": "Control",
+    "test": "Use both approved addresses, disconnect Ethernet, then reconnect it. Confirm the source of each new SSH request and that the station stays wired."
+  },
+  {
+    "id": "M13",
+    "name": "Network quality",
+    "stage": "Control",
+    "test": "Compare the dashboard’s three ICMP probes with reachability from the management server to the station. A blocked probe can coexist with a working SSH session."
+  },
+  {
+    "id": "M14",
+    "name": "Safe connection retry",
+    "stage": "Control",
+    "test": "On a test network, check one fallback for eligible reads. Confirm interrupted actions and authentication failures are never retried automatically."
+  },
+  {
+    "id": "M15",
+    "name": "Wi-Fi reservation changes",
+    "stage": "Control",
+    "test": "Change or remove the reserved address on the server. Confirm the station still requires separate local approval."
+  },
+  {
+    "id": "M16",
+    "name": "Match protection",
+    "stage": "Control",
+    "test": "Check default protection, Set idle and Protect. Confirm play, lost contact or stale data remove idle permission. Check SSH and SFTP separately."
+  },
+  {
+    "id": "M17",
+    "name": "Organizer announcements",
+    "stage": "Pilot",
+    "test": "Send a Polish test message to idle test seats. Confirm correct recipients, accents and visibility with Windows notifications silenced."
+  },
+  {
+    "id": "M18",
+    "name": "Timed break",
+    "stage": "Pilot",
+    "test": "Check that a protected seat refuses the break. On an idle seat, verify the 60-second countdown, automatic return and Esc dismissal."
+  },
+  {
+    "id": "M19",
+    "name": "Administrator PowerShell",
+    "stage": "Control",
+    "test": "Open the external SSH console for one trusted seat. Check station name and administrator identity while User remains signed in."
+  },
+  {
+    "id": "M20",
+    "name": "SFTP transfers",
+    "stage": "Control",
+    "test": "Open the separate SFTP console. Round-trip a harmless file, compare contents and confirm the transfer directory stays separate from event keys."
+  },
+  {
+    "id": "M21",
+    "name": "Remote Desktop",
+    "stage": "Pilot",
+    "test": "On an idle PC, compare the SSH-reported certificate with Windows, connect using the official client and check the local player session afterwards."
+  },
+  {
+    "id": "M22",
+    "name": "Remote restart",
+    "stage": "Pilot",
+    "test": "On a saved, idle test seat, check typed confirmation, reboot and renewed status after delayed SSH starts."
+  },
+  {
+    "id": "M23",
+    "name": "Remote shutdown",
+    "stage": "Pilot",
+    "test": "Cancel once. Then shut down a saved, idle test seat with typed confirmation. Check it goes offline and returns after physical power-on."
+  },
+  {
+    "id": "M24",
+    "name": "Remote Steam and Downloads",
+    "stage": "Control",
+    "test": "Ask the selected seat to open Steam and its Downloads view. Check the visible result in the User session."
+  },
+  {
+    "id": "M25",
+    "name": "Remote CS2 launch",
+    "stage": "Control",
+    "test": "Try a signed-out, mismatched and unresolved assigned seat. Confirm CS2 launch is refused. Switch accounts between status and dispatch, then confirm the correct account launches once from an eligible idle seat."
+  },
+  {
+    "id": "M26",
+    "name": "CS2 server Join",
+    "stage": "Control",
+    "test": "Verify Join is disabled when the endpoint is empty. Configure it, join a test server and confirm actual arrival. Change the endpoint between selection and dispatch and verify the stale request is refused. Recheck Steam identity before executing."
+  },
+  {
+    "id": "M27",
+    "name": "Fleet game update review",
+    "stage": "Control",
+    "test": "Run Check selected for a subset. Confirm the results and last-check times belong to those games and seats. Windows Update and driver checks have separate requirements."
+  },
+  {
+    "id": "M28",
+    "name": "CS2 package creation",
+    "stage": "Control",
+    "test": "Prepare reviewed event.cfg and optional cs2_video.txt. Record the manifest hash separately. Check rejection of unsupported commands."
+  },
+  {
+    "id": "M29",
+    "name": "Remote CS2 preset operations",
+    "stage": "Control",
+    "test": "With the approved package already on the station and games closed, apply, reset and restore event.cfg. Check the original file or absence is restored."
+  },
+  {
+    "id": "M30",
+    "name": "Fleet readiness",
+    "stage": "Control",
+    "test": "Run Check event readiness. Compare every registered seat, inspect PASS, REVIEW and FAIL, then recheck one and confirm reports expire after ten minutes."
+  },
+  {
+    "id": "M31",
+    "name": "Seat retirement",
+    "stage": "Control",
+    "test": "After local withdrawal, retire only the intended station. Reopen the dashboard and check the trust list."
+  },
+  {
+    "id": "M32",
+    "name": "Archive and resume",
+    "stage": "Control",
+    "test": "With sessions closed, seats withdrawn and retired, and the key unloaded, archive a test event. Restore its trusted archive and recheck the event fingerprint."
+  },
+  {
+    "id": "U01",
+    "name": "Standard desktop and UAC",
+    "stage": "Control",
+    "test": "Open the client as User. Confirm administrative changes are unavailable until Administrator tools opens an elevated instance via UAC. Cancel once."
+  },
+  {
+    "id": "U02",
+    "name": "Player verification",
+    "stage": "Control",
+    "test": "Run Verify player. Check the local standard account, automatic sign-in target, expected profile settings and no administrator rights."
+  },
+  {
+    "id": "U03",
+    "name": "Full shutdown and automatic sign-in",
+    "stage": "Pilot",
+    "test": "With work saved, use Full shutdown and power on manually twice. Confirm a responsive User desktop without a password prompt each time."
+  },
+  {
+    "id": "U04",
+    "name": "Chrome Home and startup",
+    "stage": "Control",
+    "test": "With Chrome closed, check both preferences. Open both settings pages from the client. Check the actual first page and Alt+Home after fully reopening."
+  },
+  {
+    "id": "U05",
+    "name": "Steam launch and startup",
+    "stage": "Control",
+    "test": "Launch Steam manually, then enable and remove Start with Windows. Cold boot after each change. Confirm the image startup command, Steam setting and StationDesk shortcut never produce duplicate launches."
+  },
+  {
+    "id": "U06",
+    "name": "Local CS2 launch",
+    "stage": "Control",
+    "test": "Sign in to Steam locally, launch CS2 from the client, reach the menu and verify the dashboard reports the game."
+  },
+  {
+    "id": "U07",
+    "name": "Local Epic and Riot launchers",
+    "stage": "Local step",
+    "test": "Open each official launcher from the client. Confirm neither starts a match or requires stored StationDesk credentials."
+  },
+  {
+    "id": "U08",
+    "name": "Update preparation",
+    "stage": "Local step",
+    "test": "Use Prepare updates and the individual Steam, Fortnite and VALORANT update controls. Confirm the expected official launcher opens and inspect its queue."
+  },
+  {
+    "id": "U09",
+    "name": "One-hour maintenance",
+    "stage": "Control",
+    "test": "Keep the client open. Check immediate and ten-minute cycles for up to an hour. Test manual stop and automatic stop when a game starts."
+  },
+  {
+    "id": "U10",
+    "name": "Apply CS2 video",
+    "stage": "Control",
+    "test": "With a signed-in local profile and CS2 closed after first launch, apply approved fields. Check resolution, refresh and GPU compatibility, and preserve device IDs."
+  },
+  {
+    "id": "U11",
+    "name": "Restore CS2 video",
+    "stage": "Control",
+    "test": "Restore the same active profile from its backup. Check that another account’s video settings remain unchanged."
+  },
+  {
+    "id": "A01",
+    "name": "Machine-wide installation",
+    "stage": "Control",
+    "test": "Install on Windows with compatible Station Maintenance files. Check the Start and desktop shortcuts and the mode selected by actual privilege."
+  },
+  {
+    "id": "A02",
+    "name": "Physical console restriction",
+    "stage": "Control",
+    "test": "Confirm client setup is available on the physical station under the correct local account. An SSH or RDP session must not act as that console."
+  },
+  {
+    "id": "A03",
+    "name": "Finish Windows setup",
+    "stage": "Control",
+    "test": "Check local accounts, User sign-in and policy. Confirm cleanup only removes a matching deployment answer file and leaves unexpected files untouched."
+  },
+  {
+    "id": "A04",
+    "name": "User notifications",
+    "stage": "Control",
+    "test": "Verify, silence and restore User notifications. Confirm the Administrator profile, UAC and StationDesk announcements still work."
+  },
+  {
+    "id": "A05",
+    "name": "Review enrollment media",
+    "stage": "Control",
+    "test": "Choose the current public folder and wired adapter. Compare seat label, IP, MAC, reserved management addresses and full event fingerprint."
+  },
+  {
+    "id": "A06",
+    "name": "Guided enrollment",
+    "stage": "Control",
+    "test": "Run Set up, enroll and verify after confirming the seat. Check Windows setup, account policy, SSH, RDP, local verification and public identity export."
+  },
+  {
+    "id": "A07",
+    "name": "SSH access checks",
+    "stage": "Pilot",
+    "test": "Verify SSH on the enrolled Ethernet address. Confirm key-based access from approved sources and that a non-enrolled test source cannot connect."
+  },
+  {
+    "id": "A08",
+    "name": "Delayed SSH startup repair",
+    "stage": "Control",
+    "test": "Apply repair on a test seat if needed. After two full cold starts, check that SSH becomes available after the Ethernet address is ready."
+  },
+  {
+    "id": "A09",
+    "name": "RDP controls",
+    "stage": "Control",
+    "test": "Test, disable, then enable RDP for the enrolled management addresses. Check Network Level Authentication and certificate identity."
+  },
+  {
+    "id": "A10",
+    "name": "Public identity re-export",
+    "stage": "Control",
+    "test": "Verify the existing station and export again. Compare the full fingerprint before and after without enrolling again."
+  },
+  {
+    "id": "A11",
+    "name": "Management Wi-Fi approval",
+    "stage": "Control",
+    "test": "Close remote sessions, update the approved secondary address locally and verify both paths. Remove the secondary address and recheck Ethernet."
+  },
+  {
+    "id": "A12",
+    "name": "CS2 preset import",
+    "stage": "Control",
+    "test": "Use the independently recorded SHA-256 to import a reviewed folder. Confirm an incorrect hash prevents installation."
+  },
+  {
+    "id": "A13",
+    "name": "Local CS2 preset operations",
+    "stage": "Control",
+    "test": "Apply, reset and restore the installed event.cfg with the game closed. Compare the original file and verify another player’s files are unaffected."
+  },
+  {
+    "id": "A14",
+    "name": "Default CS2 preset",
+    "stage": "Control",
+    "test": "Test Make default on an idle pilot. Start CS2 and inspect the applied settings. Remove the default. Confirm a custom or edited autoexec.cfg survives. C02 covers installation on a fresh station."
+  },
+  {
+    "id": "A15",
+    "name": "Withdrawal",
+    "stage": "Pilot",
+    "test": "After closing remote sessions, withdraw the event locally. Confirm event SSH and RDP access are removed before retiring the seat on the server."
+  },
+  {
+    "id": "S01",
+    "name": "Desktop interface and preview",
+    "stage": "Control",
+    "test": "Test navigation, resizing and scrolling across all seven pages. Open each preview and confirm simulated seats cannot perform live actions."
+  },
+  {
+    "id": "S02",
+    "name": "Package integrity",
+    "stage": "Control",
+    "test": "Check both releases against the build receipt. In a separate test copy confirm an altered listed asset is refused."
+  },
+  {
+    "id": "S03",
+    "name": "System readings",
+    "stage": "Control",
+    "test": "Compare CPU usage, free RAM, free disk, uptime and player session against Windows on the station and in the dashboard."
+  },
+  {
+    "id": "S04",
+    "name": "Display and graphics",
+    "stage": "Pilot",
+    "test": "Compare the GPU model, driver and active refresh rate with the PC. On supported NVIDIA hardware compare utilization and temperature with nvidia-smi."
+  },
+  {
+    "id": "S05",
+    "name": "CPU temperature input",
+    "stage": "Local step",
+    "test": "Compare a recent HWiNFO CSV or compatible hardware-monitor WMI reading. Confirm unavailable readings appear as missing values."
+  },
+  {
+    "id": "S06",
+    "name": "Game frame measurements",
+    "stage": "Pilot",
+    "test": "With a separate PresentMon capture, compare FPS and mean and p99 frame times. Close the game and check stale readings disappear."
+  },
+  {
+    "id": "S07",
+    "name": "In-app alerts",
+    "stage": "Control",
+    "test": "Check low memory and disk, high temperatures, frame time, network quality and Steam sign-in warnings with safe test data. Review stale and offline states."
+  },
+  {
+    "id": "S08",
+    "name": "Charts and measurement export",
+    "stage": "Control",
+    "test": "Check the 60-sample chart and up to 240 samples in CSV. Reopen under the same seat and event and check recent history."
+  },
+  {
+    "id": "S09",
+    "name": "Game and launcher detection",
+    "stage": "Control",
+    "test": "Compare Steam, Epic, Riot, CS2, Fortnite, VALORANT and Vanguard states with default-path files, running processes and services."
+  },
+  {
+    "id": "S10",
+    "name": "Steam account signal",
+    "stage": "Control",
+    "test": "Compare the actual Steam session with assigned, wrong, signed-out, unavailable and unassigned states on both apps. Close Steam and change accounts after refresh. Confirm unknown status never appears as a verified identity."
+  },
+  {
+    "id": "S11",
+    "name": "Version and update checks",
+    "stage": "Control",
+    "test": "Check CS2 version data against Valve when available. Compare offline, pending and missing results with each launcher. Check Epic and Riot updates there."
+  },
+  {
+    "id": "S12",
+    "name": "Hardware diagnostics",
+    "stage": "Control",
+    "test": "Check CPU, RAM, Windows volume health, device problems and display information against Windows and Device Manager."
+  },
+  {
+    "id": "S13",
+    "name": "Windows readiness",
+    "stage": "Control",
+    "test": "Review Windows build, image marker, TPM, Secure Boot, Windows RE, UAC, Chrome version and pending restart. Repeat privileged checks as administrator."
+  },
+  {
+    "id": "S14",
+    "name": "Network and service diagnostics",
+    "stage": "Control",
+    "test": "Check wired link speed, enrolled identity, SSH startup, Task Scheduler, Firewall, RDP and available policy checks. Review local results alongside the dashboard."
+  },
+  {
+    "id": "S15",
+    "name": "Event log summaries",
+    "stage": "Control",
+    "test": "Compare reported Windows critical events and OpenSSH critical/error counts with the last 24 hours in Event Viewer."
+  },
+  {
+    "id": "S16",
+    "name": "Diagnostics export",
+    "stage": "Control",
+    "test": "Run a local and a central report. Recheck one seat and confirm CSV details, time and status reflect the intended machine."
+  },
+  {
+    "id": "S17",
+    "name": "Activity records",
+    "stage": "Control",
+    "test": "Check successful, rejected and failed operations, recent session entries and CSV export. Confirm announcement text and credentials stay out of activity summaries."
+  },
+  {
+    "id": "S18",
+    "name": "In-app reference guides",
+    "stage": "Control",
+    "test": "Open the sensor and preset guides. Open the network guide on the management server. Check that the instructions are readable offline."
+  },
+  {
+    "id": "G01",
+    "name": "New client inside the deployment image",
+    "stage": "Build",
+    "test": "Validate the embedded client manifest before and after commit and again in WinPE. Start the production client via Start and desktop. Confirm the image version, correct privilege mode, maintenance dependencies and one User Steam startup. Check that the guide uses the v4 client."
+  },
+  {
+    "id": "G02",
+    "name": "Edit the CS2 endpoint on an existing event",
+    "stage": "Control",
+    "test": "Edit and clear an existing event endpoint while preserving its key and trust list. Reject invalid, stale or legacy targets. Confirm a subsequent Join reaches the updated address on a real test server."
+  },
+  {
+    "id": "G03",
+    "name": "Assign and validate one Steam account per seat",
+    "stage": "Control",
+    "test": "Use the approved per-seat map on a deployed client. Test a valid account, a swapped pair, a duplicate ID and an edited map. Validate both local and remote Launch and Join immediately before use. Reject missing identity on assigned seats. Update assignments without modifying the hashed executable payload."
+  },
+  {
+    "id": "G04",
+    "name": "Automatic recovery after Steam sign-out",
+    "stage": "Decision",
+    "test": "Rehearse remembered Steam sign-in, deliberate logout, visible operator alert and reopening Steam for the official login. Confirm no secrets are retained. The proposed recovery requires a human after logout. Record approval of this alternative before closing the original automation request."
+  },
+  {
+    "id": "G05",
+    "name": "Unattended patching of all games",
+    "stage": "Decision",
+    "test": "Test a real patch for each game. Check completion, bytes transferred and playability after reboot. Separate supported automation from local launcher steps. Require explicit acceptance of any manual fallback. Never remotely launch Fortnite or VALORANT."
+  },
+  {
+    "id": "G06",
+    "name": "Publish a new preset to all PCs from the dashboard",
+    "stage": "Control",
+    "test": "Create and publish a new preset to two idle stations. Verify package digest, interrupted transfer, atomic change, per-seat report, restore and rollback. A local preset already present on a station is insufficient."
+  },
+  {
+    "id": "G07",
+    "name": "Remote per-account video and default changes",
+    "stage": "Control",
+    "test": "On the active account with CS2 closed, request approved quality settings and managed default remotely. Reject profile changes, existing custom autoexec files and edits during play. Restore both files and check other accounts were unaffected."
+  },
+  {
+    "id": "G08",
+    "name": "Automatic configuration of an existing Chrome profile",
+    "stage": "Control",
+    "test": "Test an existing Chrome profile with a different homepage. Close Chrome, apply the supported repair, reopen and check startup and Alt+Home. Preserve unrelated profile data. Record guided remediation separately if automatic repair is unavailable."
+  },
+  {
+    "id": "G09",
+    "name": "Automatic sensor installation and capture",
+    "stage": "Local step",
+    "test": "On supported hardware install and configure approved providers, verify frame and temperature capture and compare with local readings. Stop capture, verify stale data expires and check cleanup. Mark unavailable providers explicitly."
+  },
+  {
+    "id": "G10",
+    "name": "Seamless transfer of open sessions between networks",
+    "stage": "Decision",
+    "test": "Switch Ethernet to Wi-Fi and back while reading, transferring and using RDP on idle test PCs. Confirm new requests select the approved source. Demonstrate explicit reconnection and file verification for broken sessions. Obtain scope approval before counting reconnect as a substitute for seamless handoff."
+  },
+  {
+    "id": "G11",
+    "name": "Unattended enrollment and trust",
+    "stage": "Decision",
+    "test": "Automate setup, checks and export. Rehearse a duplicate identity, wrong media and a mismatched fingerprint. Stop on conflict and verify re-export preserves the existing identity. Record approval of retained physical trust confirmation as the boundary of automation."
+  },
+  {
+    "id": "G12",
+    "name": "Persistent desktop wallpaper from the dashboard",
+    "stage": "Control",
+    "test": "Preview a JPG and PNG. Confirm a subset, then all eligible PCs. Check immediate User desktop refresh, unchanged lock screen and persistence through reboot and full power-off while the server is offline. Reject a corrupt image, keep the previous wallpaper and successfully restore the original."
+  },
+  {
+    "id": "R01",
+    "stage": "Build",
+    "name": "Reconcile and freeze sources",
+    "test": "Compare staged files with the original project and resolve missing dependencies. Reproduce Server and Client packages from one identified revision. Test Windows application approval, install, upgrade, rollback and both privilege modes. Record hashes separately."
+  },
+  {
+    "id": "R02",
+    "stage": "Build",
+    "name": "Protect source and destination",
+    "test": "Validate the pilot and kit against their independent receipts. Verify any interrupted transfer before reuse. Check local NTFS working space and final media. Preserve the game source station, fallback media and original image. Test rejection of wrong, occupied or undersized targets with fixtures."
+  },
+  {
+    "id": "R03",
+    "stage": "Build",
+    "name": "Verify the sealed image",
+    "test": "Remount the committed WIM read-only. Verify a single index, actual expanded size, v4 manifest, startup, version marker, all game hashes and the exact two preset files. Check absence of private event keys, host keys, account secrets, session tokens and cached unattended passwords."
+  },
+  {
+    "id": "R04",
+    "stage": "Build",
+    "name": "Verify release media",
+    "test": "Read the published WIM and scripts back from the deployment drive against independent hashes. Confirm capacity requirements. Boot from the native WinPE key with Secure Boot enabled. Test a bad hash and interrupted transfer on disposable copies only."
+  },
+  {
+    "id": "R05",
+    "stage": "Pilot",
+    "name": "Qualify the hardware",
+    "test": "Use one fresh authorized blank target per intended board, storage, network and GPU combination. Verify drivers, display refresh, audio, peripherals, Secure Boot, TPM, Windows RE, two full cold starts, UAC, LAN and delayed SSH. Record the actual components."
+  },
+  {
+    "id": "R06",
+    "stage": "Pilot",
+    "name": "Test two isolated seats",
+    "test": "Use two different teams. Deselect one, protect the other, switch accounts, test stale approvals, disconnect wired management, interrupt a test transfer, use RDP and restore console User. Check actual recipients and no duplicate side effects."
+  },
+  {
+    "id": "R07",
+    "stage": "Pilot",
+    "name": "Prove recovery",
+    "test": "Simulate failed update and driver rollback on a spare. Reconcile pending work after reconnect. Recover a damaged preset and replace a station identity. Withdraw, retire and restore a test archive. Verify event access and temporary policy are removed on withdrawal."
+  },
+  {
+    "id": "R08",
+    "stage": "Pilot",
+    "name": "Rehearse the full roster",
+    "test": "Run 10 stations and any planned extras. Record actual deployment time per phase, bandwidth and concurrent polling. Verify each physical label against the roster. Test announcements, team targeting, game entry, server Join, refresh rate and network under load. No missing or duplicated seats."
+  },
+  {
+    "id": "R09",
+    "stage": "Decision",
+    "name": "Record the go or hold decision",
+    "test": "Review all required results and every physical station. Resolve or document approved scope changes, fix and retest defects, record release hashes and operator approval, and preserve rollback media. Complete an end-of-event rehearsal on test identities. Never infer readiness from registered seat count alone."
+  }
+]

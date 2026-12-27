@@ -1,0 +1,26 @@
+# Preserve the exact bytes used by Windows scripts, kit checksums and signing.
+* -text
+*.md text eol=lf
+*.yml text eol=lf
+*.py text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+LICENSE -text whitespace=cr-at-eol
+*.png binary
+*.ico binary
+*.jpg binary
+*.pdf binary
+/docs/releases/**/receipts/*.json -text whitespace=cr-at-eol
+/docs/releases/**/receipts/SHA256SUMS.txt -text whitespace=cr-at-eol
+
+# These formats can contain CRLF in the index. Keep the release bytes intact.
+*.cmd whitespace=cr-at-eol
+*.ps1 whitespace=cr-at-eol
+deployment/WindowsProfile/Instrukcja-WindowsProfile.txt whitespace=cr-at-eol
+*.cfg whitespace=cr-at-eol
+*.sha256 whitespace=cr-at-eol
+management/Presets/CS2/Graphics/quality-only.txt whitespace=cr-at-eol
+
+# These two frozen Fix 15 sources contain a final blank line.
+management/Studio/Maintenance.ps1 whitespace=-blank-at-eof
+management/Studio/Test-AutoCapture.ps1 whitespace=-blank-at-eof

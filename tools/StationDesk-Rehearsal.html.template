@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>StationDesk · Release tests</title>
+<style>
+:root{color-scheme:dark;--bg:#100e15;--panel:#1b1721;--border:#383040;--ink:#f7f5fb;--soft:#c0b9cc;--mint:#63edcc;--red:#ff9e97;--amber:#ffd18d;--sky:#c4c6ff;--accent:#ffa866;--mono:Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.53 "Segoe UI",Arial,sans-serif}
+main{width:min(1360px,94%);margin:auto;padding-bottom:48px}header,.row,.tools,nav,.kpis,.bar,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid var(--border);justify-content:space-between}
+.brand{font-size:21px;letter-spacing:-.7px;font-weight:650}.mark{color:#081e1b;display:inline-grid;place-items:center;width:34px;height:34px;background:var(--mint);border-radius:8px;font:bold 20px var(--mono);letter-spacing:-3px;padding-right:2px}
+small,.small{font-size:13px;color:var(--soft)}.eyebrow{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:1.6px;color:var(--mint)}
+button,select,input,textarea,.file{font:inherit;color:var(--ink);background:#14111b;border:1px solid #45394c;border-radius:7px;padding:9px 13px;min-width:0}
+button,.file{cursor:pointer;font-weight:600;font-size:14px}button:hover,.file:hover{border-color:var(--mint)}:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.primary{color:#08261f;background:var(--mint);border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}
+h1{font-size:clamp(28px,3vw,42px);letter-spacing:-1.6px;line-height:1.08;margin:12px 0}p{margin:6px 0}
+.intro{display:grid;grid-template-columns:1fr minmax(350px,42%);gap:30px;align-items:center;padding:30px 0 24px}
+.box{padding:16px 19px;background:var(--panel);border:1px solid var(--border);border-radius:11px}
+.facts{display:grid;grid-template-columns:1.5fr 1fr 98px;gap:10px}.facts label{min-width:0;color:var(--soft);font-size:13px}.facts input,.facts select{display:block;width:100%;margin:5px 0 7px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kpis b{font:600 27px var(--mono);margin-right:8px}.kpis div{display:flex;align-items:center;flex-wrap:wrap}
+[data-tone="Pass"],.good{color:var(--mint)}[data-tone="Fail"],.bad{color:var(--red)}[data-tone="Blocked"],.warn{color:var(--amber)}
+.track{background:var(--border);height:4px;margin:12px 0 2px;border-radius:6px;overflow:hidden}.track div{height:100%;background:var(--mint)}
+nav{gap:20px;margin-top:18px;border-bottom:1px solid var(--border)}nav button{background:none;border:0;border-bottom:3px solid transparent;font-size:16px;border-radius:0;color:var(--soft);padding:11px 1px}
+nav button[aria-pressed=true]{color:var(--mint);border-bottom-color:var(--mint)}
+.tools{margin:18px 0 12px}.tools input{flex:1;min-width:185px}.tools>*{max-width:100%}
+.bar{margin:14px 0;color:var(--soft);font-size:14px;justify-content:space-between}article{background:var(--panel);border:1px solid var(--border);margin:8px 0;border-radius:9px;overflow:hidden}
+article[open],article:focus-within{border-color:#af825e}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+.card{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:start;gap:12px;padding:12px 16px}
+.card summary{display:grid;grid-template-columns:22px 45px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:40px}
+details summary:before{content:'+';font:19px var(--mono);color:var(--soft)}.receipt summary:before{margin-right:8px}details[open] summary:before{content:'−';color:var(--mint)}
+.tag{font:600 14px var(--mono);color:var(--mint)}
+.state{font:12px var(--mono);background:#29253d;color:var(--sky);padding:4px 8px;border-radius:5px}
+.state[data-type="Decision"],.state[data-type="Needs fix"]{color:var(--amber);background:#382e23}
+.title{font-size:16px;font-weight:600}.case{margin:10px 0 2px 87px;color:#d0dbe8;max-width:890px}.case p{margin:7px 0 12px}.case textarea,td input{width:100%;resize:vertical;font-size:14px}
+.choice{margin:12px 0 16px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(136px,auto);gap:10px 12px;align-items:end}
+.case .choice label{margin:0}.case .choice input,.case .choice select{display:block;width:100%;margin:5px 0 0;font-size:14px}.case .choice small{grid-column:1/-1;margin:0}
+.choice small[data-mark="Approved"]{color:var(--mint)}.choice small[data-mark="Declined"]{color:var(--red)}
+#decisionCount{font:13px var(--mono);color:var(--amber)}
+@media(max-width:940px){.choice{grid-template-columns:minmax(0,1fr)}}
+.case label{font-size:13px;color:var(--soft);display:block;margin-bottom:5px}.case small{display:block;margin-top:5px}.case select{max-width:100%;margin-bottom:12px}
+select{cursor:pointer;font-size:14px}.group{margin:28px 0 10px;display:flex;align-items:baseline;gap:12px;font-size:19px;letter-spacing:-.35px}.group:first-child{margin-top:12px}
+h2,h3{line-height:1.3}h2{font-size:22px;margin:25px 0 14px}h3{font-size:17px;margin:0 0 8px}
+.scroll{overflow:auto}table{border-collapse:collapse;font-size:14px;min-width:1120px;width:100%}td,th{padding:8px 4px;border-bottom:1px solid var(--border);text-align:left}th{font-size:12px;color:var(--soft);font-weight:550}
+td select{width:85px;padding:7px 3px}td:first-child,th:first-child{position:sticky;left:0;background:var(--bg);min-width:64px}td input{min-width:145px}td small{font-size:11px;display:block}
+.columns{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(288px,1fr));margin:19px 0}.columns p{color:var(--soft)}
+footer{margin-top:32px;padding-top:16px;justify-content:space-between;border-top:1px solid var(--border)}.dim{color:var(--soft)}[hidden]{display:none!important}.subtle{background:none}
+#saveMsg{font-size:12px;margin:2px 0}#report{padding:10px 0}.hint{padding:14px 16px;background:#241e30;color:#e5dcf5;border-left:3px solid var(--mint);margin:18px 0}
+@media(max-width:940px){.intro{grid-template-columns:1fr;gap:13px}.kpis{grid-template-columns:repeat(2,1fr)}.case{margin-left:0}.card summary{grid-template-columns:17px 37px 1fr}.state{grid-column:3;justify-self:start}}
+@media(max-width:640px){.card{grid-template-columns:1fr;gap:8px}.card select{justify-self:start}.facts{grid-template-columns:1fr 1fr}.facts label:first-child{grid-column:1/-1}.box{padding:12px}.kpis b{font-size:22px}.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tools input,.tools #topic{grid-column:1/-1;min-width:0}.tools select{width:100%;padding-inline:8px}nav{gap:12px}nav button{font-size:14px}main{width:93%}}
+@media(max-width:339px){.tools select{grid-column:1/-1}}
+@media print{body{color:black;background:white;font-size:10pt}*{color:black!important;background:white!important;border-color:#aaa!important}main{width:100%}button,.tools,.file,nav,.track,footer{display:none!important}article,.box{break-inside:avoid}table{min-width:0;font-size:9pt}td select{width:50px}td input{min-width:60px}.scroll{overflow:visible}.card{padding:5px}.case{margin:0}select,input,textarea{border:0;padding:2px}.intro{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(4,1fr)}}
+.primary,.mark{background:linear-gradient(115deg,#ffb36b,#ff7c54);color:#160e1a}
+.eyebrow,.tag,.receipt summary,nav button[aria-pressed=true]{color:var(--accent)}
+nav button[aria-pressed=true]{border-bottom-color:var(--accent)}
+.state[data-type="Blocked"]{color:#ffb6b0;background:#412229}
+.state[data-type="Pilot"],.state[data-type="Local step"]{color:var(--amber);background:#362a25}
+.state[data-type="Control"]{color:#78ead0;background:#182f2c}
+.receipt{margin:0 0 16px}.receipt summary{font-weight:600}.receipt code{font:13px/1.6 var(--mono);display:block;overflow-wrap:anywhere;color:var(--soft)}
+.buildnote{border-left:2px solid #6c5a80;padding:2px 12px;color:#d4cbeb}.buildnote strong{color:var(--accent)}
+.facts{grid-template-columns:1fr 105px}.facts label:first-child{grid-column:1/-1}
+.facts input[readonly]{border:0;background:transparent;font:14px var(--mono);padding-left:0;cursor:text}
+td input{min-width:190px}.scroll{border:1px solid var(--border);border-radius:8px}
+@media(max-width:640px){.case{margin-left:0}.facts input[readonly]{font-size:12px}.card{padding:10px}.intro{grid-template-columns:minmax(0,1fr)}}
+</style></head>
+<body><main>
+<header><div class="row"><span class="mark" aria-hidden="true">&gt;_</span><span class="brand">StationDesk</span><span class="small">/ &nbsp; Release tests</span></div>
+<div class="row"><button id="backup" class="primary">Export run</button><button id="restore">Import run</button><input id="upload" type="file" accept=".json,application/json" hidden><button id="export">Results CSV</button></div></header>
+<div class="intro"><div><div class="eyebrow"><span id="candidate"></span> &nbsp; / &nbsp; Windows 11 Pro PL</div><h1>Deployment rehearsal</h1>
+<p class="dim">111 requirements &nbsp;·&nbsp; 9 release checks &nbsp;·&nbsp; 10–15 stations</p><p id="verdict" aria-live="polite"></p></div>
+<div class="box"><div class="facts">
+<label>Image ID<input id="build" readonly></label><label>Tester<input id="tester" maxlength="60" placeholder="Initials"></label><label>Stations<select id="count"></select></label></div>
+<div id="saveMsg" class="dim" role="status">Export a JSON copy before changing files or browsers.</div></div></div>
+<details class="box receipt"><summary>Candidate identity and original release hold</summary>
+<p id="hold"></p><p>Match these SHA-256 values against the separate release record before testing. An earlier pilot, a different image or a different app pair needs its own record.</p><div id="pins"></div></details>
+<div class="kpis"><div class="box"><b id="ok" class="good">0</b> Passed</div><div class="box"><b id="bad" class="bad">0</b> Failed</div><div class="box"><b id="blocked" class="warn">0</b> Blocked</div><div class="box"><b id="todo">120</b> Not verified</div></div>
+<div class="track"><div id="progress"></div></div>
+<nav><button data-view="cases" aria-pressed="true">Requirements</button><button data-view="seats" aria-pressed="false">Station checks</button><button data-view="guide" aria-pressed="false">Test sequence</button></nav>
+<section id="cases"><div class="tools"><input type="search" id="search" placeholder="Find an ID, feature or test" aria-label="Search">
+<select id="topic" aria-label="Area"><option value="">All areas</option></select>
+<select id="stage" aria-label="Type of work"><option value="">All work types</option></select>
+<select id="result" aria-label="Test result"><option value="">All results</option></select>
+<button id="decisions" class="subtle">Decisions</button>
+<button id="clear" class="subtle">Clear filters</button></div>
+<div class="bar"><span id="showing"></span><button id="expand">Expand tests</button></div>
+<div class="small">Labels describe the work involved. Expand a row for the shipped behavior and the original test. A pass needs a tester and current evidence. Local checks and previews do not approve a station.</div>
+<div id="list"></div></section>
+<section id="seats" hidden><h2>Physical station checks</h2><p id="seatStatus"></p>
+<p class="dim">Record each actual station independently. Open means not verified. Enter hardware and a log reference before passing any checks. Editing the reference clears existing passes for that seat. Hover over each result for its tester and UTC time. Extra seats use individual sign-in or stay signed out.</p>
+<div class="scroll"><table><thead id="seatHead"></thead><tbody id="matrix"></tbody></table></div><div class="columns" id="legend"></div></section>
+<section id="guide" hidden><h2>What to test and when</h2>
+<p class="hint">Use a fresh candidate and independent release receipt. Check the original requirements and the station matrix separately. An earlier pilot, a successful copy or an app preview cannot pass a live test.</p>
+<h3>Organizer decisions</h3>
+<p>Enter tester initials, open each decision and record its reference. Every new run starts with all five decisions open. Verify the approved procedure on a test PC before marking a check as passed.</p>
+<ul>
+<li><strong>T01</strong> Choose a Steam sign-in model. Event requires the assigned account. Flexible also allows a personal account outside the ten-account list. Player allows individual sign-in. Use Mixed by PC for different rules across seats.</li>
+<li><strong>G04</strong> Confirm who will respond to a Steam sign-out alert and assist with local sign-in.</li>
+<li><strong>G05</strong> Identify allowed game downloads and patches, any manual steps and the operator responsible for prompts and restarts.</li>
+<li><strong>G10</strong> Confirm the recovery procedure for interrupted sessions. Check the last result before retrying.</li>
+<li><strong>G11</strong> Confirm who will compare the physical label, wired adapter and station fingerprint before trust.</li>
+</ul>
+<p>The release owner records a separate go or hold decision under R09 after reviewing all evidence.</p>
+<button id="reviewDecisions" class="subtle">Review decisions</button>
+<p id="decisionCount" aria-live="polite"></p>
+<div class="columns" id="sequence"></div>
+<h3>Recording evidence</h3>
+<p>Check the fixed candidate ID and enter tester initials before recording results. Expand a test to record the PC, actual outcome, evidence path and any issue number. Use Blocked when hardware, access, an update or a decision is missing. M01 must include Windows application approval for the exact release and a successful installation test. For a Decision, include an explicit scope approval reference before recording a pass. Log a different result if the original expectation remains open.</p>
+<p>Use several runs for separate builds or hardware rehearsals. Include results across every intended hardware class in the final evidence. A changed build needs a new run. Export the current run first. Import restores one whole run and never merges results.</p>
+<p>Use JSON to resume on another computer. CSV is a readable report. Browser storage can be temporary. This file works offline and performs no actions on stations. Keep passwords, sign-in data and keys out of evidence.</p></section>
+<footer><span class="small">Offline test record &nbsp;·&nbsp; No live connections</span><div class="row"><button id="print">Print this view</button><button id="reset">New run</button></div></footer>
+<noscript>Open in a browser with JavaScript enabled to use the offline checklist.</noscript>
+</main><script>
+const tests=@@TESTS@@;
+const candidate=@@CANDIDATE@@;
+'use strict';
+const $=id=>document.getElementById(id);
+const groups={R:'Release checks',T:'Steam accounts',P:'Game files and launchers',C:'CS2 defaults',D:'Drivers',W:'Windows Update',M:'Management dashboard',U:'Station client · User',A:'Station client · Administrator',S:'Monitoring and diagnostics',G:'Additional workflows'};
+const fields={
+Build:'Confirm the seat label, image ID, Windows edition, correct app version and authorized wired adapter.',
+Boot:'Complete two full power-offs. Confirm automatic standard User sign-in, UAC, Chrome, notifications and wallpaper with the server offline.',
+Devices:'Check hardware IDs, GPU driver, actual monitor refresh, audio, peripherals, disk, Ethernet speed, Secure Boot, TPM and recovery.',
+Access:'Verify the fingerprint, delayed SSH and RDP for approved addresses on both management paths. Reject an unapproved source.',
+Steam:'Verify one startup and the expected Steam identity. On extras, confirm no dedicated assignment. Record mismatches and sign-out handling.',
+CS2:'Confirm recognition, patches, menu settings, binds, wheel, hand, graphics, launch and connection to the correct test server.',
+Fortnite:'Sign in locally, verify discovery, patching and playable lobby without a full download. Test restart. Remove the test session.',
+VALORANT:'Use an idle test station. Finish Riot and Vanguard setup and required restarts. Sign out and exit Riot from the tray. As local User choose Games → Play and sign-in → Prepare Riot and confirm once. Restart and check Riot stays closed. Open Riot through StationDesk, sign in, sign out, exit and relaunch. Verify game entry. Hold for recurring prompts. To roll back, exit Riot and choose Undo Riot setup.',
+Ready:'Check fresh monitoring and diagnostics, no outstanding restart, organizer message and protection. Confirm the seat is accounted for before opening.'
+};
+const steps=[
+['01   Baseline','Match the build receipt and six game manifests. Check the planned account type at each PC and verify the separate assignment list. Check CS2 defaults and a working fallback.'],
+['02   App tests','Exercise server and client privilege boundaries, targeting, credential prompts, reconnection, offline behavior and deliberate failure cases.'],
+['03   Clean image','Verify the WIM after commit, test the media safeguards and deploy to a new authorized blank target per intended hardware family. Preserve the source PC.'],
+['04   Hardware and updates','Install the correct drivers and Windows fixes on one idle pilot. Verify active devices, recovery, pending restarts and the network before expanding.'],
+['05   Game rehearsal','Verify each title in its official launcher, record repair bytes and time, play, apply a real patch, restart and play again. Check preset restoration and sign-out.'],
+['06   Two stations','Use both teams and both management routes. Change selection, go offline mid-job, try protected actions and test announced messages, timed breaks and recovery.'],
+['07   Full room','Exercise 10 playing seats and planned extras. Complete the matrix, check telemetry and server Join under load. Record total setup time.'],
+['08   Recovery and release','Rehearse withdrawal, policy restoration, retirement, archive recovery and rollback using test identities. Export the record. Review defects and scope decisions before approval.']
+];
+const models=['Individual player sign-in','Event accounts only','Flexible sign-in','Mixed by PC'];
+const organizer=['T01','G04','G05','G10','G11'];
+const rulings=['Approved','Declined'];
+function approval(x){return x.ruling?.choice||'Open'}
+function confirmed(x){return approval(x)==='Approved'&&!!x.ref?.trim()&&!!x.ruling?.by.trim()&&validTime(x.ruling.at)}
+function readyToReview(record){
+ return tests.every(t=>t.id==='R09'||(record.cases[t.id]?.state==='Pass'&&
+   (t.stage!=='Decision'||record.cases[t.id].decisionVerified===true)))&&
+  organizer.every(id=>confirmed(record.cases[id]))&&models.includes(record.cases.T01.model)&&
+  (!candidate.blocked||record.cases.M01.policyVerified===true)&&
+  Array.from({length:record.count},(_,i)=>record.seats[seat(i+1)]).every(x=>x&&x.note.trim()&&
+   Object.keys(fields).every(f=>stationState(x,f)==='Pass'))
+}
+const states=['Not verified','Pass','Fail','Blocked'],key='stationdesk.tests.3.'+candidate.release+'.'+candidate.wim+'.'+candidate.sheet;
+const empty=()=>({version:3,build:candidate.id,receipt:candidate.release,image:candidate.wim,sheet:candidate.sheet,tester:'',count:10,cases:{},seats:{}});
+const seat=i=>'PC-'+String(i).padStart(2,'0');
+const rec=()=>({state:states[0],note:'',at:'',by:''});
+const person=()=>({cells:{},note:''});
+const validString=(v,n)=>typeof v==='string' && v.length<=n;
+function validate(input){
+ if(!input||input.version!==3||input.build!==candidate.id||input.receipt!==candidate.release||input.image!==candidate.wim||input.sheet!==candidate.sheet||!validString(input.tester,60)||!Number.isInteger(input.count)||input.count<10||input.count>15)throw Error('Wrong file or format.');
+ const out=empty();out.build=input.build;out.tester=input.tester;out.count=input.count;
+ function object(o){return !!o && typeof o==='object' && !Array.isArray(o)}
+ function result(x){
+   if(!object(x)||!states.includes(x.state)||!validString(x.by,60)||!validString(x.at,30))throw Error('Invalid evidence.');
+   if(x.state!==states[0]&&(!x.by.trim()||!validTime(x.at)))throw Error('Missing tester or timestamp.');
+   return {state:x.state,by:x.by,at:x.at}
+ }
+ if(!object(input.cases)||!object(input.seats)||!validString(input.build,80))throw Error('Incomplete file.');
+ for(const [id,x] of Object.entries(input.cases)){
+  if(!tests.some(t=>t.id===id)||!object(x)||!states.includes(x.state))throw Error('Invalid requirement.');
+  if(!validString(x.note,1400)||(x.state==='Pass'&&!x.note.trim()))throw Error('Missing observation.');
+  out.cases[id]={...result(x),note:x.note};
+  if(id==='T01'&&x.model!==undefined){
+    if(!models.includes(x.model))throw Error('Unknown sign-in model.');
+    out.cases[id].model=x.model
+  }
+  if(organizer.includes(id)){
+    if(x.ref!==undefined){
+      if(!validString(x.ref,240)||/[\r\n]/.test(x.ref))throw Error('Invalid decision reference.');
+      out.cases[id].ref=x.ref
+    }
+    if(x.ruling!==undefined){
+      const r=x.ruling;
+      if(!object(r)||!rulings.includes(r.choice)||!validString(r.by,60)||!r.by.trim()||
+         !validString(r.at,30)||!validTime(r.at)||!x.ref?.trim()||(id==='T01'&&!out.cases[id].model)){
+        throw Error('Incomplete organizer record.')
+      }
+      out.cases[id].ruling={choice:r.choice,by:r.by,at:r.at}
+    }
+    if(x.state==='Pass'&&!confirmed(out.cases[id]))throw Error('Organizer approval missing.');
+  }else if(x.ruling!==undefined||x.ref!==undefined||x.model!==undefined){
+    throw Error('Unexpected organizer record.')
+  }
+  if(tests.find(t=>t.id===id).stage==='Decision'&&x.state==='Pass'){
+    if(x.decisionVerified!==true||(id==='T01'&&!out.cases[id].model))throw Error('Missing organizer decision.');
+    out.cases[id].decisionVerified=true
+  }
+  if(id==='M01'&&x.state==='Pass'&&candidate.blocked){
+    if(x.policyVerified!==true)throw Error('Missing application approval evidence.');
+    out.cases[id].policyVerified=true
+  }
+ }
+ for(const [id,x] of Object.entries(input.seats)){
+  if(!/^PC-(0[1-9]|1[0-5])$/.test(id)||!object(x)||!object(x.cells))throw Error('Invalid station.');
+  const cells={};for(const [f,v] of Object.entries(x.cells)){
+    if(!Object.hasOwn(fields,f))throw Error('Invalid station check.');
+    cells[f]=result(v);
+  }
+  if(!validString(x.note,320)||(!x.note.trim()&&Object.values(cells).some(c=>c.state==='Pass')))throw Error('Missing hardware evidence.');
+  out.seats[id]={note:x.note,cells};
+ }
+ if(out.cases.R09?.state==='Pass'&&!readyToReview(out))throw Error('Release review needs complete evidence.');
+ return out
+}
+function validTime(value){
+ if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value))return false;
+ const d=new Date(value);return Number.isFinite(d.getTime())&&d.toISOString()===value
+}
+let run=empty(),expanded=false,storageWarning=false;
+try{const saved=localStorage.getItem(key);if(saved)run=validate(JSON.parse(saved))}catch{storageWarning=true}
+function el(tag,cls='',str=''){const e=document.createElement(tag);e.className=cls;e.textContent=str;return e}
+function option(parent,value,text=value){const o=el('option','',text);o.value=value;parent.append(o)}
+function code(id){return run.cases[id]||rec()}
+function stat(x){return x.state==='Pass'&&(!run.build.trim()||!x.note.trim()||!x.at||!x.by.trim())?'Not verified':x.state}
+function stationState(x,field){
+ const cell=x.cells[field];if(!cell)return states[0];
+ return cell.state==='Pass'&&(!x.note.trim()||!validTime(cell.at)||!cell.by.trim())?states[0]:cell.state
+}
+function activeSeats(){return Array.from({length:run.count},(_,i)=>seat(i+1))}
+function score(){
+ const counts=Object.fromEntries(states.map(s=>[s,0]));for(const t of tests)counts[stat(code(t.id))]++;
+ let complete=0,stops=0;
+ for(const id of activeSeats()){
+  const x=run.seats[id]||person(),values=Object.keys(fields).map(f=>stationState(x,f));
+  if(x.note.trim()&&values.every(v=>v==='Pass'))complete++;
+  if(values.includes('Fail')||values.includes('Blocked'))stops++;
+ }
+ const decisions=tests.filter(t=>t.stage==='Decision').every(t=>code(t.id).decisionVerified===true);
+ const ready=counts.Pass===tests.length&&decisions&&complete===run.count&&readyToReview(run);
+ return {counts,complete,stops,ready}
+}
+function headline(){
+ const {counts,complete,stops,ready}=score();
+ for(const [id,k] of Object.entries({ok:'Pass',bad:'Fail',blocked:'Blocked',todo:states[0]}))$(id).textContent=counts[k];
+ $('progress').style.width=100*counts.Pass/tests.length+'%';
+ $('verdict').textContent=(ready?'Ready for review':'Hold')+'   /   '+complete+' of '+run.count+' stations complete';
+ $('verdict').className=ready?'good':'warn';
+ const choices=organizer.map(id=>approval(code(id)));
+ $('decisionCount').textContent=['Open',...rulings].map(v=>v+' '+choices.filter(c=>c===v).length).join('   ·   ')+'   /   5 organizer decisions';
+ $('seatStatus').textContent=complete+' of '+run.count+' complete · '+stops+' with failed or blocked checks';
+ $('build').readOnly=true;
+}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(run));$('saveMsg').textContent='Saved locally · Export this run for a portable copy.'}
+ catch{$('saveMsg').textContent='Browser storage unavailable. Export before closing.'}
+ headline()
+}
+function stamped(x){x.by=run.tester.trim();x.at=new Date().toISOString()}
+function identity(){
+ if(!run.tester.trim()){alert('Enter tester initials first.');$('tester').focus();return false}
+ return true
+}
+function picker(label,value,short=false){
+ const select=el('select');select.setAttribute('aria-label',label);
+ for(const s of states)option(select,s,short&&s===states[0]?'Open':s);
+ select.value=value;select.dataset.tone=value;return select
+}
+const caseCards=new Map(),heads=new Map();
+function reopenReview(){
+ if(code('R09').state==='Pass')caseCards.get('R09').withdraw()
+}
+function makeCases(){
+ $('list').replaceChildren();caseCards.clear();heads.clear();
+ for(const [letter,label] of Object.entries(groups)){
+  const heading=el('h2','group',label),sum=el('small');heading.append(sum);heads.set(letter,[heading,sum]);$('list').append(heading);
+  for(const t of tests.filter(t=>t.id[0]===letter)){
+   const x=code(t.id);const a=el('article','card'),d=el('details'),s=el('summary'),part=el('div','case');
+   const chip=el('span','state',t.stage);chip.dataset.type=t.stage;
+   s.append(el('span','tag',t.id),el('span','title',t.name),chip);
+   const detail=el('textarea');detail.id='note'+t.id;detail.value=x.note;detail.rows=2;detail.maxLength=1400;detail.placeholder='Seat or hardware, observed outcome, evidence or issue reference';
+   const lab=el('label','','Evidence and retest notes');lab.htmlFor=detail.id;
+   const stamp=el('small');function sync(){stamp.textContent=x.at?x.by+' · '+new Date(x.at).toLocaleString():''}
+   const guide=el('div','buildnote');guide.append(el('strong','','Candidate'),el('p','',t.delivery));
+   sync();part.append(guide,el('p','',t.test));
+   if(organizer.includes(t.id))detail.placeholder='Observed result, tested station and evidence for the physical test';
+   if(t.id==='R09')detail.placeholder='Release decision and approval reference after checking all tests and active stations';
+   let model;
+   if(t.id==='T01'){
+    const title=el('label','','Organizer’s Steam sign-in choice');
+    model=el('select');model.id='steamModel';title.htmlFor=model.id;
+    option(model,'','Open · no model selected');for(const entry of models)option(model,entry);
+    model.value=x.model||'';
+    model.onchange=()=>{
+     if(models.includes(model.value))x.model=model.value;else delete x.model;
+     if(ref){ref.value='';delete x.ref}clearChoice();detail.oninput();filter()
+    };
+    part.append(title,model)
+   }
+   let choice,ref;
+   function clearChoice(){
+    delete x.ruling;
+    if(choice)choice.value='Open';
+    syncChoice()
+   }
+   function syncChoice(){
+    if(!choice)return;
+    const value=approval(x);
+    chip.textContent='Decision · '+value;
+    who.dataset.mark=value;
+    who.textContent=x.ruling?'Recorded by '+x.ruling.by+' · '+new Date(x.ruling.at).toLocaleString():
+      'Enter the organizer’s decision reference first. The physical result stays separate.'
+   }
+   const who=el('small');
+   if(organizer.includes(t.id)){
+    const row=el('div','choice');
+    const reason=el('label','','Decision reference'),caption=el('label','','Organizer decision');
+    ref=el('input');ref.id='ref'+t.id;ref.maxLength=240;ref.placeholder='Approval or refusal record';ref.value=x.ref||'';
+    choice=el('select');choice.id='choice'+t.id;
+    reason.htmlFor=ref.id;caption.htmlFor=choice.id;
+    option(choice,'Open');for(const entry of rulings)option(choice,entry);
+    choice.value=approval(x);
+    ref.oninput=()=>{
+     x.ref=ref.value;clearChoice();detail.oninput()
+    };
+    ref.onchange=filter;
+    choice.onchange=()=>{
+     const next=choice.value;choice.value=approval(x);
+     if(next===approval(x))return;
+     if(next!=='Open'){
+      if(!identity())return;
+      if(model&&!models.includes(x.model)){model.focus();return}
+      if(!ref.value.trim()){ref.focus();return}
+      if(!rulings.includes(next)||!confirm('Record the organizer’s decision for '+t.id+' as '+next+' using this reference? This does not pass the physical test.'))return;
+      x.ruling={choice:next};stamped(x.ruling);choice.value=next;syncChoice()
+     }else clearChoice();
+     detail.oninput();filter()
+    };
+    reason.append(ref);caption.append(choice);row.append(reason,caption,who);part.append(row);syncChoice()
+   }
+   part.append(lab,detail,stamp);d.append(s,part);d.open=expanded;
+   const select=picker(t.id+' result',stat(x));
+   function setResult(){
+    const val=select.value;
+    if(val!==states[0]&&!identity()){select.value=stat(x);return}
+    if(val==='Pass'&&!detail.value.trim()){d.open=true;select.value=stat(x);detail.focus();detail.placeholder='Enter the observed result before recording a pass.';return}
+    if(val==='Pass'&&t.stage==='Decision'){
+     if(model&&!models.includes(x.model)){d.open=true;select.value=stat(x);model.focus();return}
+     if(choice&&!confirmed(x)){select.value=stat(x);d.open=true;who.textContent='Approval and a reference are needed before this test can pass.';choice.focus();return}
+     if(t.id==='R09'&&!readyToReview(run)){select.value=stat(x);d.open=true;stamp.textContent='Complete the other checks and all active stations before the final review.';return}
+     if(!confirm(t.id==='R09'?'Has the release owner reviewed all current evidence and recorded a decision?':'Does the physical test match the recorded approval for '+t.id+'?')){select.value=stat(x);return}
+     x.decisionVerified=true
+    }else{delete x.decisionVerified}
+    if(t.id==='M01'&&candidate.blocked&&val==='Pass'){
+     if(!confirm('Do your notes identify the Windows application approval for these exact launchers and the successful installation test? A signed rebuild requires a new candidate.')){select.value=stat(x);return}
+     x.policyVerified=true
+    }else{delete x.policyVerified}
+    if(t.id!=='R09')reopenReview();
+    x.state=val;stamped(x);run.cases[t.id]=x;sync();save();filter();
+   }
+   select.onchange=setResult;
+   detail.oninput=()=>{x.note=detail.value;
+    if(t.id!=='R09')reopenReview();
+    if(x.state!=='Not verified'){x.state=states[0];x.at='';x.by='';delete x.policyVerified;delete x.decisionVerified;stamp.textContent='Review changed evidence and record the result again.'}
+    run.cases[t.id]=x;select.value=stat(x);select.dataset.tone=stat(x);save()
+   };
+   detail.onchange=filter;
+   a.append(d,select);$('list').append(a);caseCards.set(t.id,{a,d,select,withdraw:()=>detail.oninput()});
+  }
+ }
+}
+function filter(){
+ const q=$('search').value.toLowerCase().trim(),area=$('topic').value,stage=$('stage').value,result=$('result').value;
+ let shown=0;const totals={};for(const t of tests){
+  const c=caseCards.get(t.id),v=stat(code(t.id));
+  const ok=(!q||[t.id,t.name,t.test,t.delivery,code(t.id).note,code(t.id).ref,code(t.id).ruling?.choice].join(' ').toLowerCase().includes(q))&&(!area||t.id[0]===area)&&(!stage||t.stage===stage)&&(!result||result===v);
+  c.a.hidden=!ok;c.select.dataset.tone=v;if(!ok)continue;
+  shown++;totals[t.id[0]]=(totals[t.id[0]]||0)+1;
+ }
+ for(const [letter,[h,s]] of heads){h.hidden=!totals[letter];s.textContent=String(totals[letter]||0)}
+ $('showing').textContent=shown?shown+' of '+tests.length+' requirements and checks':'No results. Try clearing filters.';
+}
+function makeMatrix(){
+ const head=el('tr');for(const h of ['Seat',...Object.keys(fields),'Hardware and evidence'])head.append(el('th','',h));$('seatHead').replaceChildren(head);$('matrix').replaceChildren();
+ for(const id of activeSeats()){
+  const x=run.seats[id]||person(),tr=el('tr'),name=el('td','tag',id),index=Number(id.slice(3));
+  name.append(el('small','',index<=5?'A':index<=10?'B':'Extra'));tr.append(name);
+  const controls={},evidence=el('td'),note=el('input');note.value=x.note;note.maxLength=320;note.placeholder='Model / log ref';note.setAttribute('aria-label',id+' evidence');
+  const remark=el('small');
+  for(const f of Object.keys(fields)){
+   const td=el('td'),control=picker(id+' '+f,stationState(x,f),true);
+   controls[f]=control;
+   const refresh=()=>{
+    const r=x.cells[f];control.value=stationState(x,f);control.dataset.tone=control.value;
+    control.title=fields[f]+(r&&r.by?'   /   '+r.by+'   /   '+r.at:'')
+   };
+   refresh();control.onchange=()=>{
+    if(!identity()){refresh();return}
+    if(control.value==='Pass'&&!note.value.trim()){refresh();note.focus();remark.textContent='Enter hardware and a log reference first.';return}
+    reopenReview();const cell={state:control.value};stamped(cell);x.cells[f]=cell;refresh();run.seats[id]=x;remark.textContent='';save()
+   };td.append(control);tr.append(td)
+  }
+  note.oninput=()=>{
+   if(x.note!==note.value){
+    reopenReview();
+    for(const [f,r] of Object.entries(x.cells)){
+     if(r.state==='Pass'){delete x.cells[f];controls[f].value=states[0];controls[f].dataset.tone=states[0];controls[f].title=fields[f];remark.textContent='Evidence changed. Recheck this seat.'}
+    }
+   }
+   x.note=note.value;run.seats[id]=x;save()
+  };
+  evidence.append(note,remark);tr.append(evidence);$('matrix').append(tr)
+ }
+}
+function info(parent,data){for(const [title,body] of data){const card=el('div','box');card.append(el('h3','',title),el('p','',body));$(parent).append(card)}}
+function showPage(id){for(const el of document.querySelectorAll('[data-view]')){const on=el.dataset.view===id;el.setAttribute('aria-pressed',String(on));$(el.dataset.view).hidden=!on}}
+function clearFilters(){for(const id of ['search','stage','topic','result'])$(id).value='';filter()}
+function display(){
+ $('build').value=run.build;$('tester').value=run.tester;$('count').value=String(run.count);makeCases();makeMatrix();clearFilters();headline()
+}
+function download(name,data,type){
+ const url=URL.createObjectURL(new Blob([data],{type})),a=el('a');a.href=url;a.download='StationDesk-'+candidate.wim.slice(0,12)+'-'+new Date().toISOString().slice(0,19).replaceAll(':','-')+name;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)
+}
+function csv(){
+ const all=[['Build','Area','ID','Requirement','Work type','Status','Tester','Recorded UTC','Observation','Release SHA-256','Image SHA-256','Worksheet SHA-256','Sign-in choice','Decision confirmed','Organizer decision','Decision reference','Decision recorded by','Decision recorded UTC']];
+ for(const t of tests){const x=code(t.id);all.push([run.build,groups[t.id[0]],t.id,t.name,t.stage,stat(x),x.by,x.at,x.note,run.receipt,run.image,run.sheet,t.id==='T01'?x.model||'Open':'',t.stage==='Decision'?(x.decisionVerified?'Yes':'Open'):'',organizer.includes(t.id)?approval(x):'',x.ref||'',x.ruling?.by||'',x.ruling?.at||''])}
+ for(const id of activeSeats()){const x=run.seats[id]||person();for(const f of Object.keys(fields)){const c=x.cells[f]||rec();all.push([run.build,'Station',id,f,'Physical check',stationState(x,f),c.by,c.at,x.note,run.receipt,run.image,run.sheet,'','','','','',''])}}
+ function quote(s){s=String(s).replace(/[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,' ');if(/^\s*[=+@\uFF1D\uFF0B\uFF20\uFF0D-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
+ return '\ufeff'+all.map(row=>row.map(quote).join(',')).join('\r\n')
+}
+for(let n=10;n<=15;n++)option($('count'),String(n));
+for(const [key,label] of Object.entries(groups))option($('topic'),key,label);
+for(const label of new Set(tests.map(t=>t.stage)))option($('stage'),label);
+for(const label of states)option($('result'),label);
+for(const id of ['search','topic','stage','result'])$(id).oninput=filter;
+$('tester').oninput=()=>{run.tester=$('tester').value;save()};
+$('count').onchange=()=>{
+ const next=Number($('count').value);
+ if(next<run.count&&activeSeats().slice(next).some(id=>run.seats[id])&&!confirm('Hide these extra stations? Their records stay in JSON, but are excluded from the visible report and readiness count.')){$('count').value=String(run.count);return}
+ if(next!==run.count)reopenReview();run.count=next;makeMatrix();save()
+};
+$('reviewDecisions').onclick=$('decisions').onclick=()=>{
+ showPage('cases');clearFilters();$('stage').value='Decision';filter()
+};
+$('clear').onclick=clearFilters;
+$('expand').onclick=()=>{expanded=!expanded;for(const c of caseCards.values())c.d.open=expanded;$('expand').textContent=expanded?'Collapse tests':'Expand tests'};
+$('backup').onclick=()=>download('.json',JSON.stringify(run,null,2),'application/json');
+$('export').onclick=()=>download('.csv',csv(),'text/csv;charset=utf-8');
+$('restore').onclick=()=>$('upload').click();
+$('upload').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{if(file.size>1500000)throw Error();const next=validate(JSON.parse(await file.text()));if(confirm('Replace the current run with the imported record? Export your current work first.')){run=next;display();save()}}
+ catch{alert('The record belongs to a different candidate, or it is incomplete. Your current run is unchanged.')}
+};
+$('print').onclick=()=>{const open=[];for(const c of caseCards.values())if(!c.d.open){open.push(c.d);c.d.open=true}window.print();for(const d of open)d.open=false};
+$('reset').onclick=()=>{if(confirm('Clear the current record and begin a new run? Export JSON first to keep your evidence.')){run=empty();display();save();showPage('cases')}};
+for(const el of document.querySelectorAll('[data-view]'))el.onclick=()=>showPage(el.dataset.view);
+$('candidate').textContent=candidate.name;
+$('build').title=candidate.id;
+$('hold').textContent=candidate.hold;
+for(const [title,hash] of [['Release.json',candidate.release],['Server manifest',candidate.server],['Client manifest',candidate.client],['Windows18.wim',candidate.wim],['Worksheet',candidate.sheet]]){
+ $('pins').append(el('p','',title),el('code','',hash))
+}
+info('legend',Object.entries(fields));info('sequence',steps);display();
+if(storageWarning)$('saveMsg').textContent='No local record loaded. Use JSON export and import for recovery.';
+</script></body></html>

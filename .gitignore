@@ -1,0 +1,84 @@
+# Source-only repository. Explicitly allow the release inputs and source formats.
+*
+!*/
+!/README.md
+!/LICENSE
+!/SECURITY.md
+!/tools/manuals/requirements.txt
+!/CONTRIBUTING.md
+!/.github/**/*.md
+!/.github/scripts/*.py
+!/docs/**/*.md
+!/deployment/**/*.md
+!/management/**/*.md
+!/tools/**/*.md
+!/deployment/**/*.ps1
+!/deployment/**/*.cmd
+!/deployment/**/*.py
+!/management/**/*.ps1
+!/management/**/*.cmd
+!/management/**/*.cs
+!/management/**/*.xaml
+!/management/**/*.py
+!/tools/**/*.ps1
+!/tools/**/*.py
+!/.gitignore
+!/.gitattributes
+!/.github/workflows/*.yml
+!/deployment/WindowsProfile/Instrukcja-WindowsProfile.txt
+
+# User profiles, enrollment data, VM working copies, test fixtures and build outputs
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/.idea/
+**/.dotnet/
+**/.nuget/
+**/.ssh/
+**/.env*
+**/Event/
+**/Transfers/
+**/Audit/
+**/Station-Enrollment-*/
+**/Lab/
+**/Machines/
+**/Snapshots/
+**/secrets/
+**/keys/
+**/temp-*/
+**/TestResults/
+**/publish/
+/Current/
+**/dist/
+**/__pycache__/
+**/.venv/
+**/node_modules/
+**/.rc11-fixture-*/
+/tools/tmp*/
+/management/testing/enroll/*/
+/management/testing/wizard/*/
+
+# Reviewed, non-personal stage 13 baselines
+!/deployment/13-PreCapture/Baseline.csv
+!/deployment/13-PreCapture/Reference.sha256
+
+# Application artwork for the StationDesk desktop build.
+!/management/Studio/Mark.png
+!/management/Studio/StationDesk.ico
+
+# Offline acceptance worksheet and test definitions.
+!/tools/StationDesk-Rehearsal.html.template
+!/docs/StationDesk-v4-Tests.json
+
+# Verified RC12 Fix 15 publications. Keep local builds and live operator data ignored.
+!/docs/releases/v4.1.0-rc12.fix15/manuals/StationDesk-RC12-ASAP.pdf
+!/docs/releases/v4.1.0-rc12.fix15/manuals/StationDesk-RC12-Full-Manual.pdf
+!/docs/releases/v4.1.0-rc12.fix15/manuals/Manuals.sha256
+!/docs/releases/v4.1.0-rc12.fix15/receipts/Release.json
+!/docs/releases/v4.1.0-rc12.fix15/receipts/SHA256SUMS.txt
+
+# Reviewed CS2 tournament preset, separate from Steam profiles and built bundles.
+!/management/Presets/CS2/Player/autoexec.cfg
+!/management/Presets/CS2/Player/event.cfg
+!/management/Presets/CS2/Graphics/quality-only.txt

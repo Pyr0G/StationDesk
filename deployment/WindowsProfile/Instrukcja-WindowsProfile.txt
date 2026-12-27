@@ -1,0 +1,153 @@
+﻿WindowsProfile 1.1  |  Windows 11
+Ustawienia komputera i profilu użytkownika
+
+1. Szybki start
+
+Skrypt działa lokalnie i nie wymaga internetu. Możesz użyć samego pliku PS1
+lub otworzyć WindowsProfile.iso i uruchomić skrypt z napędu wirtualnego.
+W Eksploratorze przejdź do katalogu ze skryptem, wpisz powershell w pasku
+adresu i naciśnij Enter. Wybierz 64-bitowy Windows PowerShell 5.1.
+
+Sprawdź plan zmian dla aktualnie zalogowanego użytkownika
+
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Set-WindowsProfile.ps1 -Scope User
+
+Zastosuj ustawienia dla tego konta
+
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Set-WindowsProfile.ps1 -Scope User -Apply
+
+Domyślnie pozostają istniejące przypięcia w Szybkim dostępie. Skrypt ustawia
+ciemny wygląd systemu i aplikacji, ciemną tapetę Windows, kolor #FF0046,
+ustawienia Eksploratora, gier i urządzeń oraz widoczność ikon w zasobniku.
+Aby zachować bieżącą tapetę pulpitu, dodaj -KeepWallpaper.
+
+Domyślny zakres to User. Nie trzeba wpisywać nazwy konta. Opcjonalny parametr
+-ExpectedUser pozwala sprawdzić, czy skrypt działa na właściwym koncie.
+Nie podawaj tu hasła. Na komputerze z kilkoma kontami uruchom zakres User
+osobno w każdej sesji, którą chcesz skonfigurować. Uruchomienie tej części
+z danymi innego administratora zastosuje ustawienia do profilu administratora.
+
+Bez -Apply skrypt działa w trybie podglądu. Możesz też dodać -WhatIf.
+RemoteSigned obowiązuje tylko w uruchamianym procesie. Jeżeli zasady organizacji
+wymagają podpisu, użyj zatwierdzonej wersji skryptu. Przed zastosowaniem zmian
+zapisz pracę i przygotuj kopię ustawień, które chcesz móc przywrócić.
+Skrypt nie tworzy automatycznej kopii ani punktu przywracania.
+
+2. Opcje dla bieżącego konta
+
+-QuickAccess Skip    Zachowaj przypięcia i ikonę folderu Zrzuty ekranu.
+-QuickAccess Add     Dodaj Pobrane, Zrzuty ekranu, Użytkownicy i Kosz.
+-QuickAccess Exact   Spróbuj pozostawić tylko te cztery przypięcia.
+-Accent Requested    Wybierz kolor #FF0046. To ustawienie domyślne.
+-Accent Reference    Użyj zapisanej palety z odcieniem #F3003E.
+-KeepWallpaper       Pozostaw dotychczasową tapetę pulpitu.
+-SetLockPicture      Spróbuj ustawić obraz img100.jpg na ekranie blokady.
+
+Przykład dla nowego profilu z czterema przypięciami
+
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Set-WindowsProfile.ps1 -Scope User -QuickAccess Exact -Apply
+
+Tryb Exact próbuje odpiąć inne lokalne foldery po wykryciu wszystkich czterech
+docelowych pozycji. Nie usuwa folderów ani plików. Tryby Add i Exact ustawiają
+ikonę Zrzutów ekranu (shell32.dll,127). Przekierowane foldery i Kosz mogą
+wymagać ręcznego przypięcia. Po ponownym zalogowaniu sprawdź kolejność
+i przeciągnij foldery w razie potrzeby.
+
+System może skorygować odcień koloru. Domyślna tapeta to img19.jpg.
+Zmiana obrazu blokady zależy od obsługi WinRT i zasad komputera.
+
+3. Ustawienia całego komputera
+
+Otwórz Windows PowerShell jako administrator. Przejdź do katalogu skryptu.
+Sprawdź plan, a następnie użyj drugiego polecenia, jeśli ustawienia pasują
+do komputera.
+
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Set-WindowsProfile.ps1 -Scope Machine
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Set-WindowsProfile.ps1 -Scope Machine -Apply
+
+Zakres Machine włącza długie ścieżki, wybiera tryb Najlepsza wydajność,
+ustawia wyłączanie ekranu na Nigdy i zmienia ikonę folderu Użytkownicy
+(shell32.dll,170). Ustawienia zasilania obejmują zasilacz i baterię.
+Na laptopie mogą skrócić czas pracy na baterii. Jeśli potrzebujesz tylko
+personalizacji konta, pomiń Machine. Skrypt nie zmienia czasu uśpienia,
+hibernacji, planu bazowego ani limitów procesora.
+
+Opcjonalne przełączniki zakresu Machine
+
+-MachinePolicies
+  Ustawia EnableAppUriHandlers=0 oraz DisableLogonBackgroundImage=1.
+  Łącza WWW powinny otwierać się w przeglądarce. Obraz ekranu blokady ma
+  pozostać niewidoczny podczas logowania. Zasady dotyczą wszystkich kont.
+  Późniejsze pominięcie opcji nie cofa zapisu.
+
+-UserPolicyFor NAZWA
+  Jeśli zwykłe konto nie mogło dodać opcji uruchamiania jako inny użytkownik
+  w menu Start, pozostaw jego sesję otwartą. Administrator może powtórzyć
+  zakres Machine z tym parametrem. Zastąp NAZWA krótką nazwą lokalnego konta.
+  Wykonane zostaną również pozostałe ustawienia zakresu Machine.
+
+-DisableSystemProtection
+  Domyślnie skrypt pozostawia ochronę systemu bez zmian. Ten dodatkowy parametr
+  z -Apply wyłącza ją na dysku systemowym i może usunąć punkty przywracania.
+  Przed podjęciem decyzji sprawdź stan w SystemPropertiesProtection.exe.
+
+4. Ikony w obszarze powiadomień
+
+Aby odświeżyć wyłącznie ikony po instalacji nowych aplikacji, uruchom
+
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Set-WindowsProfile.ps1 -Scope Tray -Apply
+
+Dodaj -Watch, aby sprawdzać nowe ikony co 30 sekund w bieżącej sesji.
+Zakończ przez Ctrl+C lub zamknij okno. Skrypt nie tworzy zadania w tle
+uruchamianego automatycznie po kolejnym logowaniu.
+
+5. Kontrola po zastosowaniu
+
+Po zmianach User wyloguj się i zaloguj ponownie. Po zmianach Machine
+uruchom ponownie komputer. Powtórz podgląd z tymi samymi opcjami bez -Apply.
+
+[ ] Zasilanie. Najlepsza wydajność i ekran Nigdy w dostępnych trybach.
+    Procent baterii włączony tam, gdzie Windows pokazuje baterię.
+[ ] System. Czujnik pamięci, udostępnianie w pobliżu, historia schowka,
+    dostęp do urządzeń przenośnych i Wznów wyłączone. Alt+Tab bez kart.
+[ ] Eksplorator. Widoczne rozszerzenia, pliki ukryte i puste dyski.
+    Widoczność chronionych plików systemowych bez zmian. Pełna ścieżka
+    na pasku tytułu, bez ostatnich plików i częstych folderów. Cztery przypięcia.
+[ ] Mysz i klawiatura. Zwiększona precyzja wskaźnika oraz skrót pięciu Shift
+    wyłączone. Pozostałe bity opcji Klawisze trwałe zostają zachowane.
+[ ] Wygląd. Ciemny system i aplikacje, przezroczystość wyłączona, akcent
+    wyłączony na paskach i obramowaniach. Kosz ukryty na pulpicie. Skrypt
+    nie podmienia całego motywu .theme. Sprawdź domyślny schemat dźwięków
+    w mmsys.cpl i obraz pulpitu.
+[ ] Win+R > ms-settings:lockscreen. Ustaw Obraz, domyślny obraz Windows 11,
+    stan Brak, porady wyłączone i brak obrazu przy logowaniu. Naciśnij Win+L, aby
+    sprawdzić wynik.
+[ ] Start. Ostatnio dodane, częste, najnowsze pliki, porady i powiadomienia
+    konta wyłączone. Foldery obok przycisku zasilania zawierają tylko Ustawienia.
+[ ] Pasek. Wyśrodkowanie, brak wyszukiwania, widoku zadań, widżetów i Wznów.
+    Zakończ zadanie włączone. Zweryfikuj widoczność ikon po starcie aplikacji.
+[ ] Win+R > ms-settings:appactions. Ręcznie wyłącz wszystkich dostawców
+    w Aplikacje > Akcje. Lista zależy od aplikacji i kompilacji Windows.
+[ ] Win+R > ms-settings:appsforwebsites. Sprawdź, czy odnośniki otwiera
+    przeglądarka. Skrypt nie kopiuje chronionych wpisów UserChoice.
+[ ] Gry. Optymalizacja gier w oknie i Tryb gry włączone. Wyłączone nagrywanie
+    ostatnich wydarzeń, przycisk kontrolera otwierający Game Bar oraz skrót
+    Widok + Menu jako przycisk przewodnika. Obie opcje oświetlenia dynamicznego
+    wyłączone. Sprawdź działanie podłączonych urządzeń.
+
+6. Jak czytać wynik
+
+OK       Stan odczytany jest zgodny. Użyj -Verbose, aby zobaczyć szczegóły.
+PLAN     Wartość do zapisania. Windows część ustawień domyślnych realizuje
+         bez wpisu w rejestrze, więc PLAN może dotyczyć już widocznego efektu.
+SET      Dokonano zapisu lub wysłano polecenie do systemu.
+CHECK    Element wymagający weryfikacji. Nie jest liczony jako błąd zapisu.
+FAIL     Nieudana operacja. Proces zwraca błąd, inne zmiany mogły się zapisać.
+
+Jeżeli zapis jest blokowany, nie zmieniaj uprawnień rejestru. Sprawdź ustawienie
+w interfejsie Windows lub w zasadach zarządzania. Wygląd po wylogowaniu ma
+pierwszeństwo przed samą obecnością wpisu w rejestrze.
+
+Wersję 1.1 sprawdzono w Windows PowerShell 5.1. Ustawienia pochodzą z Windows 11
+w kompilacji 26300.9457. Na innych kompilacjach lub urządzeniach część opcji
+może wyglądać inaczej. Podgląd nie potwierdza wszystkich efektów wizualnych.
