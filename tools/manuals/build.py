@@ -1,4 +1,4 @@
-"""Build the two public operator manuals with Python 3.11+ and reportlab==4.4.9.
+"""Build the three public operator manuals with Python 3.11+ and reportlab==4.4.9.
 
 Run python tools/manuals/build.py from the checkout. The PDFs use standard PDF
 fonts and require no downloaded artwork, local profiles, or operational data.
@@ -528,6 +528,8 @@ def build():
             decision(m)
             closeout(m)
         records.append(m.save("ASAP" if short else "Full-Manual"))
+    from network import generate
+    generate()
     (DEST / "Manuals.sha256").write_text("".join(records), encoding="ascii", newline="\n")
 
 

@@ -84,6 +84,13 @@ function Local-Action($op){
 }
 function Dispatch($key,$arg) {
     switch ($key) {
+        deploymentView {
+            if ($ui.Server -and $ui.Page -eq 'Deployment' -and $arg -cin 'Event','StationNet') {
+                $ui.DeploymentView=$arg
+                Render-Page $true
+            }
+            return
+        }
         serviceView {
             if (($ui.Server -or $ui.Admin) -and $serviceViews4.Contains($arg)){$ui.ServiceView=$arg;Render-Page $true}
             return

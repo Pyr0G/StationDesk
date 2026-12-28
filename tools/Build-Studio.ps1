@@ -2,8 +2,18 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Output,[string]$SignerThumbprint,[uri]$TimestampServer,[string]$SignToolPath,
       [string]$PresetSource,[string]$PresetManifestHash,[string]$SteamSeats,[string]$SteamHash,[switch]$AllowUnassigned,[string]$PresentMonFolder,
-      [System.Collections.IDictionary]$VendorInstallers,[switch]$ApprovedVendorDistribution,[switch]$ClientOnly)
+      [System.Collections.IDictionary]$VendorInstallers,[switch]$ApprovedVendorDistribution,[switch]$ClientOnly,[switch]$ServerOnly,
+      [ValidateNotNullOrEmpty()][string]$NetworkEvent,
+      [ValidatePattern('^[0-9A-Fa-f]{64}\z')][string]$NetworkManifestSHA256,
+      [ValidatePattern('^[0-9A-Fa-f]{64}\z')][string]$NetworkBootSHA256)
 $ErrorActionPreference='Stop'
+if ($ServerOnly -and $ClientOnly) {throw 'Choose only one role or omit both switches.'}
+if (($NetworkEvent -or $NetworkManifestSHA256 -or $NetworkBootSHA256) -and
+    !($NetworkEvent -and $NetworkManifestSHA256 -and $NetworkBootSHA256)) {
+    throw 'Specify NetworkEvent, NetworkManifestSHA256 and NetworkBootSHA256 together.'
+}
+if ($ClientOnly -and $NetworkEvent) {throw 'The network receiver template belongs to the Server build.'}
+if ($ServerOnly -and ($PresetSource -or $PresetManifestHash -or $VendorInstallers)) {throw 'Presets and vendor installers belong to the Client build.'}
 $root=Split-Path -Parent $PSScriptRoot
 $source="$root\management\Studio"
 . "$source\Games.ps1"
@@ -39,6 +49,15 @@ $allowed=@(
 )|ForEach-Object {"$_.ps1"}
 $allowed+=@('Mark.png','StationDesk.ico','Shell.xaml','README.md','Games.md','Maintenance.md','Packaging.md','Sensors.md','Transport.md')
 $Output=[IO.Path]::GetFullPath($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output))
+if ($NetworkEvent) {
+    $NetworkEvent=(Resolve-Path -LiteralPath $NetworkEvent -ErrorAction Stop).ProviderPath
+    Assert-AppFolder4 $NetworkEvent
+    Assert-AppFolder4 $Output
+    if ($Output.StartsWith($NetworkEvent.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)) {
+        throw 'Use an output directory outside the source Event folder.'
+    }
+    $launcher=(Get-Command py.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+}
 if (Test-Path -LiteralPath $Output) {throw 'Choose a new release directory.'}
 $null=New-Item -ItemType Directory -Path $Output
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -55,7 +74,14 @@ function Write-Manifest([string]$Dir,[string]$FileName) {
     [IO.File]::WriteAllLines("$Dir\$FileName",[string[]]$rows,[Text.Encoding]::ASCII)
     (Get-FileHash -LiteralPath "$Dir\$FileName").Hash
 }
-$roles=if ($ClientOnly) {'Client'} else {'Server','Client'}
+function New-StudioSender4([string]$Destination) {
+    # The verified receiver manifest supplies media metadata for each deployment.
+    $net="$root\deployment\Network"
+    & $compiler /nologo /noconfig /target:exe /platform:x64 /optimize+ /warnaserror+ /r:System.dll /r:System.Core.dll "/out:$Destination" "$net\Protocol.cs" "$net\Multicast.cs" "$net\Sender.cs" "$net\StudioSender.cs"
+    if ($LASTEXITCODE -ne 0 -or ![IO.File]::Exists($Destination)) {throw 'Compilation failed for the StationNet sender.'}
+    if ($publisher){Add-PublisherSignature4 $Destination $publisher}
+}
+$roles=if ($ClientOnly) {'Client'} elseif ($ServerOnly) {'Server'} else {'Server','Client'}
 $receipts=@(foreach ($role in $roles) {
     $dir="$Output\$role"
     $exe="StationDesk.$role.exe"
@@ -76,6 +102,16 @@ $receipts=@(foreach ($role in $roles) {
         $null=Confirm-FrameProvider4 "$dir\Studio\PresentMon"
     }
     if ($role -eq 'Server') {
+        New-StudioSender4 "$dir\Studio\StationNet.exe"
+        foreach ($script in 'NetworkDeployment.ps1','NetworkRunner.ps1','NetworkKit.ps1','NetworkUsb.ps1') {
+            Copy-AppFile "$source\$script" "$dir\Studio\$script"
+        }
+        if ($NetworkEvent) {
+            # Validate the pinned release and embed only the receiver files, before sealing the payload.
+            $template="$dir\Studio\StationNetTemplate.zip"
+            & $launcher -3 -B "$root\deployment\Network\build.py" --event $NetworkEvent --manifest-sha256 $NetworkManifestSHA256 --boot-sha256 $NetworkBootSHA256 --template $template | Out-Host
+            if ($LASTEXITCODE -ne 0 -or ![IO.File]::Exists($template)) {throw 'StationNet receiver template failed.'}
+        }
         $files='Field\Operator.ps1','Laptop\Kit\Setup-Event.ps1'
     } else {
         $files='Field\Station.ps1','Field\Diagnostics.ps1','Field\RemoteDesktop.ps1','Field\Notifications.ps1','Field\Chrome.ps1',

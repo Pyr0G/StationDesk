@@ -2,6 +2,17 @@
 
 This release contains two Windows desktop apps, a management dashboard and a station client. They use WPF, a compiled x64 Windows launcher and the protected PowerShell maintenance tools. The station operating system must already include the compatible Station Maintenance files. There is no separate inbound web server, cloud sign-in or live screen viewer.
 
+## Network deployment
+
+Open **Deployment > StationNet** on the organizer laptop. Live deployment requires an approved Stage 18 image, the matching Client, a native WinPE drive and an isolated wired network. Preview shows the controls with simulated data.
+
+1. Choose **Kit.pin** from your trusted local batch. Compare the entire kit fingerprint with your independent record. The public Server excludes event templates. A local Server built with the template in **Packaging** also supports **Create kit**. Create a fresh kit once per event and keep the private batch offline.
+2. Select **Export to USB**. Verify the drive letter, model and capacity. The boot image must match your approved WinPE digest. Wait for verification before ejecting. Boot the station in UEFI mode, wait for wpeinit and run StationNet\Load.cmd from the USB. Compare the full fingerprint with Server before unplugging the verified drive.
+3. Choose one wired seat and **Multicast 2 GiB**. Wait for **READY**. Use **6** in WinPE for the uncapped RAM test. Confirm the sender, PASS result and temporary rule cleanup.
+4. Choose the matching Windows18.wim and the exact recipients. Set the rate, review the image hash and select **Review and start sender**. Automatic mode uses multicast with TCP repair and fallback. TCP only sends separate copies and skips the multicast test.
+5. After **READY**, use **2** at each PC to inspect the target. Stop for uncertain identity, an existing partition or an incomplete backup. Option **3** requires local serial and disk confirmation before it formats the disk. Transfer begins once every selected PC has joined. Wait for image readback and local installation verification.
+6. In the same WinPE session choose **4** to stage accounts, then **5** after verification. Boot the internal disk. Use **Deployment > Event and enrollment** for management. **Export public USB folder** creates a separate enrollment folder. Compare event and station fingerprints in their respective steps before trusting a seat.
+
 ## Review both apps first
 
 Extract both archives into separate folders. Open Preview.exe in each folder. Both previews operate on fictitious data, including one unreachable seat and a seat with high latency. Select a team on Overview, inspect Monitoring, then open Diagnostics. On the station, switch between the administrator and User previews using the bottom left button. Under Deployment, try Preview new enrollment. No real request, trust decision or account change runs from preview.

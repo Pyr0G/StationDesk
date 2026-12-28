@@ -229,6 +229,11 @@ if ($ui.Server) {
     Snapshot Deployment 1400 900 Create
     Snapshot Deployment 980 693 Create
     Check4 ($ui.Fields.ContainsKey('ip')) 'New event'
+    Dispatch deploymentView StationNet
+    Snapshot Deployment 1400 900 StationNet
+    Snapshot Deployment 980 693 StationNet
+    Check4 ($ui.NetworkDesk.Root.Parent -eq $ui.Body) 'Missing embedded StationNet'
+    Dispatch deploymentView Event
 } else {
     Dispatch rolePreview
     Check4 (!$ui.Admin) 'Client player preview'

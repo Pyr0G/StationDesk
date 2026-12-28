@@ -51,16 +51,24 @@ function Render-Header {
         'Monitoring' {'Rolling measurements and active alerts'}
         'Diagnostics' {'Hardware, Windows updates, drivers and game readiness'}
         'Servicing' {'Windows Update, drivers and installation history'}
-        'Deployment' {if($ui.Server){'Event identity, permitted networks and station trust'}else{'Prepare Windows and enroll this wired station'}}
+        'Deployment' {if($ui.Server){'Windows deployment, event identity and station trust'}else{'Prepare Windows and enroll this wired station'}}
         'Activity' {'Actions and health changes during this session'}
     }
     $p=$ui.HeadButtons;$p.Children.Clear()
     if($ui.Server -and $ui.Page -notin 'Deployment','Activity'){Btn $p $(if($ui.Auto){'Auto  /  30 s'}else{'Auto paused'}) toggleAuto}
     if($ui.Page -eq 'Activity'){Btn $p 'Export activity' exportLog}
+    elseif ($ui.Server -and $ui.Page -eq 'Deployment' -and $ui.DeploymentView -eq 'StationNet') {
+        $ui.Subheading.Text='Send Windows over Ethernet to PCs running WinPE'
+    }
     else {Btn $p 'Refresh' refresh}
     if($ui.Page -in 'Overview','Diagnostics'){Btn $p $(if($ui.Server){'Check event readiness'}else{'Run diagnostics'}) readiness $null primary}
     if($ui.Page -eq 'Monitoring'){Btn $p 'Export CSV' exportCsv $null primary}
     $p=$ui.Tools;$p.Children.Clear()
+    if ($ui.Server -and $ui.Page -eq 'Deployment') {
+        $tabs=Panel $p wrap '0,0,0,7'
+        Btn $tabs 'Event and enrollment' deploymentView Event $(if ($ui.DeploymentView -eq 'Event') {'selected'} else {'ghost'})
+        Btn $tabs 'StationNet' deploymentView StationNet $(if ($ui.DeploymentView -eq 'StationNet') {'selected'} else {'ghost'})
+    }
     if ($ui.Server -and $ui.Page -in 'Management','Games','Monitoring','Diagnostics','Overview','Servicing' -and $ui.Seats.Count) {
         $bar=Panel $p wrap '0,0,0,9'
         if($ui.Page -notin 'Monitoring','Diagnostics'){
@@ -542,7 +550,7 @@ function Render-Page([bool]$reset=$false,[switch]$Refresh) {
     $keep=$ui.Scroll.VerticalOffset
     # Keep typing and text selections during a background poll. Never carry
     # draft values across roles, station changes or a changed source value.
-    $context="$($ui.Page)|$($ui.Admin)|$($ui.Event.Fingerprint)|$($ui.Focus)|$($ui.Local.Enrolled)|$($ui.GameView)|$($ui.ServiceView)"
+    $context="$($ui.Page)|$($ui.Admin)|$($ui.Event.Fingerprint)|$($ui.Focus)|$($ui.Local.Enrolled)|$($ui.GameView)|$($ui.ServiceView)|$($ui.DeploymentView)"
     $drafts=@{}
     if ($Refresh -and !$reset -and $ui.EditContext -ceq $context){
         foreach ($field in $ui.Fields.Keys){

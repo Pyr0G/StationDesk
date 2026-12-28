@@ -2,15 +2,21 @@
 
 Manage up to 15 wired Windows gaming PCs from an organizer’s laptop. StationDesk pairs each station with the event, checks launchers and game accounts, and lets staff protect active matches from maintenance.
 
-**4.1 RC12 Fix 15 · Windows x64 · Unsigned pre-release**
+**4.1 RC12 Fix 15 · StationNet 1 · Windows x64 · Unsigned pre-release**
 
-[Download Client and Server](https://github.com/Pyr0G/StationDesk/releases/tag/v4.1.0-rc12.fix15) · [Verify the downloads](docs/releases/v4.1.0-rc12.fix15/README.md) · [ASAP setup](docs/releases/v4.1.0-rc12.fix15/manuals/StationDesk-RC12-ASAP.pdf) · [Full manual](docs/releases/v4.1.0-rc12.fix15/manuals/StationDesk-RC12-Full-Manual.pdf)
+[Download Client and Server](https://github.com/Pyr0G/StationDesk/releases/tag/v4.1.0-rc12.fix15.stationnet.1) · [Verify the downloads](docs/releases/v4.1.0-rc12.fix15.stationnet.1/README.md) · [Network deployment PDF](docs/releases/v4.1.0-rc12.fix15.stationnet.1/manuals/StationDesk-Network-Deployment.pdf) · [ASAP setup](docs/releases/v4.1.0-rc12.fix15/manuals/StationDesk-RC12-ASAP.pdf) · [Full manual](docs/releases/v4.1.0-rc12.fix15/manuals/StationDesk-RC12-Full-Manual.pdf)
 
 ## Try it without connecting a PC
 
-1. Download `Server.zip`, [check its SHA-256](docs/releases/v4.1.0-rc12.fix15/README.md) and extract the complete archive.
+1. Download `Server.zip`, [check its SHA-256](docs/releases/v4.1.0-rc12.fix15.stationnet.1/README.md) and extract the complete archive.
 2. On a Windows machine that permits running this unsigned build, open `Server\Preview.exe`. Use the simulated seats to inspect Overview, Monitoring and Diagnostics. Press **F1** for offline help.
 3. Repeat with `Client.zip` and `Client\Preview.exe` to explore the player and administrator views. Preview uses simulated data and sends no commands to real stations.
+
+## Send Windows over Ethernet
+
+Use **Deployment → StationNet** in Server for multicast deployment with TCP repair and fallback. First [build a private receiver kit](deployment/Network/README.md) from approved Stage 18 media. Load **Kit.pin**, export it to your native WinPE drive and test one wired seat with the 2 GiB RAM check. Each PC requires local disk confirmation. After first boot, use **Event and enrollment** to pair the station.
+
+The public Server can send an image with an existing kit. To create kits inside Server, [build locally with your verified receiver template](management/Studio/Packaging.md#build-a-new-release).
 
 ## Run an event
 

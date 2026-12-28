@@ -30,6 +30,18 @@ Use 64-bit Windows PowerShell 5.1 from the repository root with .NET Framework 4
 
     .\tools\Build-Studio.ps1 -Output .\release-v4
 
+The Server includes StationNet for wired deployment. A standard build can load a trusted kit through **Choose Kit.pin**, export it to an existing WinPE USB, run a RAM test and transfer the matching Windows image. Use **Create kit** only with a local build that includes your approved receiver template. Keep that build private.
+
+For a template, first prepare a matching Stage 18 Event folder with Client and game checks. Use 64-bit Windows, the Python 3.11+ launcher and independent SHA-256 values for the approved Event manifest and native WinPE boot image. From the repository root, substitute the actual local Event path. Choose a new output directory.
+
+    $eventPin = Read-Host 'Approved SHA-256 of Event\SHA256SUMS.txt'
+    $bootPin = Read-Host 'Approved SHA-256 of WinPE sources\boot.wim'
+    .\tools\Build-Studio.ps1 -ServerOnly -NetworkEvent D:\Event -NetworkManifestSHA256 $eventPin -NetworkBootSHA256 $bootPin -Output .\Current\NetworkServer
+    $receipt = (Get-FileHash .\Current\NetworkServer\Release.json -Algorithm SHA256).Hash
+    .\tools\Test-StudioRelease.ps1 -ServerOnly -Release .\Current\NetworkServer -ReceiptSHA256 $receipt
+
+The template packages nine verified receiver files. Server generates a new session key locally when creating a kit. No Windows image or session key belongs in an application package. The local receipt check ties the tests to this build. Before distribution compare the receipt against your approved release record. Never distribute a Server containing site-specific deployment data publicly.
+
 For an event build, pair `-PresetSource` with `-PresetManifestHash` and `-SteamSeats` with `-SteamHash`. Review and pin the approved data first. The builder validates the seat CSV separately. It packages the preset in Client. Supply `-PresentMonFolder` for the approved Intel executable and license in Client and Server. Enrolled Clients with this provider enable automatic capture and seven-day HWiNFO log cleanup. Include vendor installers only with confirmed permission and independent hashes.
 
 Supply `-SignerThumbprint`, `-TimestampServer` and `-SignToolPath` together to sign the packaged scripts and executables. Use a publicly trusted code-signing certificate with a protected private key, an approved RFC 3161 service and Microsoft Windows SDK SignTool. For the event build, the repository guide StationDesk-v4.1-Signing.md covers the read-only preflight, provider setup and verified build command. Sign before freezing the packages. Rebuild the image when the client changes.

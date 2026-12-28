@@ -15,6 +15,12 @@ If Python is installed outside PATH, add `-Python "C:\path\to\python.exe"` to th
 
 The [test runner](tools/Test-StationDesk.ps1) requires a complete run of the app, media, enrollment and worksheet checks. Missing prerequisites and skipped tests fail the run. The source inventory and PowerShell parser include new files visible to Git and skip local deletions. Repeat the checks on a clean checkout before release.
 
+## Check StationNet and regenerate manuals
+
+The Windows checkout test includes synthetic media, kit creation, simulated USB export, transport and the embedded Server controls. The [extended transport suite](deployment/Network/README.md#offline-testing) exercises more loss cases and a 15-seat simulated batch. Keep live media and private kits outside the source tree.
+
+Install the [pinned manual dependencies](tools/manuals/requirements.txt) in a separate Python environment. Run `python -B tools/manuals/build.py` to regenerate all public guides and their checksums, or `python -B tools/manuals/network.py` for the StationNet guide alone. Inspect the PDF and its metadata before publication.
+
 ## Review a change
 
 1. Keep the six packaged Studio guides, app resources and pinned templates together. Preserve Windows script bytes. Review changes to generated manifests separately.

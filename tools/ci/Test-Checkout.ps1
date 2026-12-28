@@ -16,11 +16,21 @@ Push-Location -LiteralPath $root
 try {
     & $pythonExe -B .github\scripts\check_repository.py
     if ($LASTEXITCODE) { throw 'Source inventory failed.' }
+    & .\deployment\Network\MenuTests.ps1
+    & .\management\Studio\Test-NetworkRunner.ps1
+    & .\management\Studio\Test-NetworkKit.ps1
+    & .\management\Studio\Test-NetworkUsb.ps1
+    & $pythonExe -B deployment\Network\test_media.py
+    if ($LASTEXITCODE) { throw 'Synthetic network media tests failed.' }
+    & $pythonExe -B deployment\Network\test_transport.py
+    if ($LASTEXITCODE) { throw 'Loopback deployment tests failed.' }
     $apps = Join-Path $work 'Apps'
     $engine = Join-Path $PSHOME 'powershell.exe'
     $options = @('-NoLogo','-NoProfile','-NonInteractive','-STA','-ExecutionPolicy','RemoteSigned','-File')
     & $engine @options .\tools\Build-Studio.ps1 -Output $apps -PresetSource "$root\management\Presets\CS2" -PresetManifestHash E272DD052D129C10F2127E89FC7C0690C2AA2B40C218F4E076793C3EB9C91394
     if ($LASTEXITCODE) { throw 'StationDesk build failed.' }
+    & $engine @options .\management\Studio\Test-NetworkDeployment.ps1 -AppRoot "$apps\Server\Studio"
+    if ($LASTEXITCODE) { throw 'Embedded network deployment tests failed.' }
     # This digest binds the tests to this run. It does not approve an event release.
     $hash = (Get-FileHash -LiteralPath "$apps\Release.json" -Algorithm SHA256).Hash
     & $engine @options .\tools\Test-StationDesk.ps1 -Release $apps -ReceiptSHA256 $hash -Python $pythonExe

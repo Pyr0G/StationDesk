@@ -3,8 +3,9 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Release,
       [Parameter(Mandatory)][ValidatePattern('^[A-Fa-f0-9]{64}\z')][string]$ReceiptSHA256,
-      [ValidatePattern('^[a-fA-F0-9]{40}\z')][string]$RequiredPublisher,[switch]$ClientOnly)
+      [ValidatePattern('^[a-fA-F0-9]{40}\z')][string]$RequiredPublisher,[switch]$ClientOnly,[switch]$ServerOnly)
 $ErrorActionPreference='Stop'
+if ($ServerOnly -and $ClientOnly){throw 'Choose only one role or omit both switches.'}
 $root=Split-Path -Parent $PSScriptRoot
 . "$root\management\Studio\Installation.ps1"
 . "$root\management\Studio\Games.ps1"
@@ -21,7 +22,7 @@ Test-ReceiptFile4 "$folder\Release.json" $ReceiptSHA256.ToUpperInvariant()
 if ([IO.FileInfo]::new("$folder\Release.json").Length -gt 32768){throw 'Excessive build receipt.'}
 $record=[IO.File]::ReadAllText("$folder\Release.json")|ConvertFrom-Json
 # The caller selects the expected roles independently of the supplied receipt.
-[string[]]$roles=if ($ClientOnly) {'Client'} else {'Server','Client'}
+[string[]]$roles=if ($ClientOnly) {'Client'} elseif ($ServerOnly) {'Server'} else {'Server','Client'}
 if (@($record.Applications).Count -ne $roles.Count){throw "Expected $($roles.Count) app receipts."}
 foreach($pin in $record.PresetSHA256,$record.SeatListSHA256){
     if ($pin -and ($pin -isnot [string] -or $pin -notmatch '^[A-Fa-f0-9]{64}\z')){throw 'Invalid release input digest.'}
@@ -53,7 +54,18 @@ foreach ($role in $roles){
     if ([IO.File]::ReadAllText("$base\Studio\App.ps1").Contains("'Guide'") -and !$items.ContainsKey('Studio\Guide.ps1')){
         throw "Missing $role offline help."
     }
+    $net=@('Studio\NetworkDeployment.ps1','Studio\NetworkRunner.ps1','Studio\StationNet.exe')
+    $kitScripts=@('Studio\NetworkKit.ps1','Studio\NetworkUsb.ps1')
+    $template='Studio\StationNetTemplate.zip'
+    $hasTemplate=$items.ContainsKey($template)
+    if ($hasTemplate -or [IO.File]::ReadAllText("$base\Studio\App.ps1").Contains('NetworkKit.ps1') -or
+        @($kitScripts | Where-Object {$items.ContainsKey($_)}).Count) {
+        $net+=$kitScripts
+    }
+    $netFiles=@($net | Where-Object {$items.ContainsKey($_)})
+    if (@($items.Keys | Where-Object {$_ -match '(^|\\)(session\.key|Kit\.pin|Kit\.sha256)$'}).Count){throw 'Private kit material inside the application.'}
     if ($role -eq 'Client'){
+        if ($netFiles.Count -or $hasTemplate){throw 'StationNet belongs only in Server.'}
         if ($items.ContainsKey('Studio\Transport.ps1') -or !$items.ContainsKey('Studio\Endpoint.ps1') -or
             $items.ContainsKey('Field\Operator.ps1')){throw 'Wrong client role.'}
         $vendorFiles=@($items.Keys|Where-Object {$_ -like 'Studio\Vendors\*'})
@@ -83,6 +95,23 @@ foreach ($role in $roles){
             if (!$pin -or ![IO.File]::ReadAllText("$base\Field\Station.ps1").Contains($pin)){throw 'Invalid station helper binding.'}
         }
     } else {
+        # Older verified releases predate the optional network sender.
+        if (($hasTemplate -or $netFiles.Count -or [IO.File]::ReadAllText("$base\Studio\App.ps1").Contains('NetworkDeployment')) -and
+            $netFiles.Count -ne $net.Count){throw 'Incomplete StationNet sender package.'}
+        if ($hasTemplate) {
+            $allowed=@('10-Accounts.ps1','Deploy-Network.ps1','GameFiles.sha256','Load.cmd','Menu.ps1',
+                'Reference.sha256','StationNet.exe','Target.ps1','Test-StationBoot.ps1')
+            $receiver=[IO.Compression.ZipFile]::OpenRead("$base\$template")
+            try {
+                if ($receiver.Entries.Count -ne $allowed.Count) {throw 'Expected nine receiver files without keys.'}
+                $found=@{}
+                foreach ($entry in $receiver.Entries) {
+                    if ($entry.FullName -cnotin $allowed -or $found.ContainsKey($entry.FullName) -or
+                        $entry.Length -lt 1 -or $entry.Length -gt 1MB) {throw 'Invalid StationNet template entry.'}
+                    $found[$entry.FullName]=$true
+                }
+            } finally {$receiver.Dispose()}
+        }
         if ($items.ContainsKey('Studio\Endpoint.ps1') -or !$items.ContainsKey('Studio\Transport.ps1') -or
             !$items.ContainsKey('Field\Operator.ps1')){throw 'Wrong server role.'}
     }

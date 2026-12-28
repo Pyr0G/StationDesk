@@ -1,6 +1,12 @@
 # StationDesk release records
 
-## 4.1 RC12 Fix 15
+## 4.1 RC12 Fix 15 · StationNet 1
+
+[Current public downloads and checksums](releases/v4.1.0-rc12.fix15.stationnet.1/README.md) · [Network deployment PDF](releases/v4.1.0-rc12.fix15.stationnet.1/manuals/StationDesk-Network-Deployment.pdf) · [Prepare a kit](../deployment/Network/README.md)
+
+The current pre-release adds a wired deployment page in Server. It uses per-event receiver kits that operators build from their own approved media. The [operator checklist](operations.md) covers enrollment after boot.
+
+## Original 4.1 RC12 Fix 15
 
 [Download and verify the apps](releases/v4.1.0-rc12.fix15/README.md) · [Operator checklist](operations.md) · [Build from source](../CONTRIBUTING.md)
 

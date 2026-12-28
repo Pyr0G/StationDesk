@@ -1,4 +1,10 @@
 function Draw-Deployment($parent) {
+    if ($ui.DeploymentView -eq 'StationNet') {
+        # Body is cleared during a redraw. Reattach the same controls and sender.
+        if (!$ui.NetworkDesk) {$ui.NetworkDesk=New-NetworkDesk4}
+        Put $parent $ui.NetworkDesk.Root
+        return
+    }
     $eventInfo=$ui.Event
     if (!$eventInfo.Exists){
         $p=Card $parent 'Create event' 'Reserve both addresses on your network. Generate the private event key using the OpenSSH passphrase prompt. Only public setup files go on the USB drive.'

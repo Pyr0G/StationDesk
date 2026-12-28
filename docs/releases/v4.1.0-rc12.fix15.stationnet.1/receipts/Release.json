@@ -1,0 +1,30 @@
+{
+    "BuildUTC":  "2026-12-28T07:26:30.4606042Z",
+    "PresetSHA256":  "E272DD052D129C10F2127E89FC7C0690C2AA2B40C218F4E076793C3EB9C91394",
+    "SeatListSHA256":  "",
+    "VendorTools":  [
+
+                    ],
+    "Applications":  [
+                         {
+                             "Role":  "Server",
+                             "Signer":  "",
+                             "Version":  "4.1.0",
+                             "ManifestSHA256":  "F7E6F4DB80051023BC36709973C39199754F51A1F1E1EBB5975C0443A9D64E41",
+                             "PayloadSHA256":  "67EBEC1CF21E292240DA755887C638E209B7E93CE3E90EFAD29091B305E83326",
+                             "ArchiveSHA256":  "D0ABA917D722A08B87ECCC6C903359193BFC45A05B430B7CC3ADDFA9FBD7A550",
+                             "Executable":  "Server\\StationDesk.Server.exe",
+                             "Signed":  false
+                         },
+                         {
+                             "Role":  "Client",
+                             "Signer":  "",
+                             "Version":  "4.1.0",
+                             "ManifestSHA256":  "64D876B83BA443DF20C61C56FEFBE6ECDAB3EB61BE70D355387ECFBA480ADC78",
+                             "PayloadSHA256":  "2DD8A1D6D85A8B97C231CAB5CE16D3277DEDBD1459CD82BCA635D257BBA7B634",
+                             "ArchiveSHA256":  "2B9E4F9B0256665AC6298E5D81962962EEC89F5B4936614700564BB1D08B3482",
+                             "Executable":  "Client\\StationDesk.Client.exe",
+                             "Signed":  false
+                         }
+                     ]
+}

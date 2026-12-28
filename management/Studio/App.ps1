@@ -4,11 +4,18 @@ $ErrorActionPreference='Stop'
 if ([Threading.Thread]::CurrentThread.ApartmentState -ne 'STA' -or ![Environment]::Is64BitProcess){throw 'Use 64-bit Windows PowerShell in STA mode.'}
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Windows.Forms
 foreach ($part in 'Widgets','Guide','ChromePolicy','Model','Operations','Maintenance','Games','GameDesk','Sensors','Desktop','Publishing','ServiceDesk','Drivers','Inventory','Pages','Deployment','Controller','Commands'){. "$PSScriptRoot\$part.ps1"}
+if ($Role -eq 'Server') {
+    . "$PSScriptRoot\NetworkRunner.ps1"
+    . "$PSScriptRoot\NetworkKit.ps1"
+    . "$PSScriptRoot\NetworkUsb.ps1"
+    . "$PSScriptRoot\NetworkDeployment.ps1"
+}
 $w=[Windows.Markup.XamlReader]::Parse([io.file]::ReadAllText("$PSScriptRoot\Shell.xaml"))
 $isElevated=[Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 $ui=@{
     Server=($Role -eq 'Server');Demo=[bool]$Preview;Admin=($isElevated -or [bool]$Preview);Page='Overview'
     Pages=@('Overview','Management','Games','Monitoring','Diagnostics','Servicing','Deployment','Activity')
+    DeploymentView='Event'
     Ledger=@();GameView='Play';PlayerSeats=@();ShowSteamPlan=$false;GameAt=@{};GameLedger=@();ServiceView='Updates';DeviceFilter='Overview';DeviceQuery=''
     FlexibleSeats=@(if ($Role -eq 'Server'){Get-DefaultFlexibleSeats4})
     Cols=5;Selected=@();Focus='';Inspect='';Status=@{};Times=@{};Reports=@{};History=@{};Files=@{};Warnings=@{};UpdateAt=@{}
@@ -24,6 +31,16 @@ $ui.Mark.Source=[Windows.Media.Imaging.BitmapImage]::new([uri]"$PSScriptRoot\Mar
 $w.Icon=[Windows.Media.Imaging.BitmapFrame]::Create([uri]"$PSScriptRoot\StationDesk.ico")
 $ui.Role.Text=if($ui.Server){'Management server'}else{'Station client'}
 $ui.Build=Get-StationDeskBuild4 $Role
+if ($ui.Server -and !$ui.Build) {
+    # A launcher can inherit a module path without Get-FileHash. Keep the same
+    # file and path checks when deriving the Server identity via .NET.
+    $appBase=[IO.Directory]::GetParent($PSScriptRoot).FullName
+    $appList="$appBase\SHA256SUMS.txt"
+    if ((Test-StudioSensorPath "$appBase\StationDesk.Server.exe" -BuildInput) -and
+        (Test-StudioSensorPath $appList -BuildInput) -and [IO.FileInfo]::new($appList).Length -le 1048576) {
+        $ui.Build=Get-NetworkDigest4 $appList
+    }
+}
 $ui.Role.ToolTip=if ($ui.Build){"$Role package SHA-256`n$($ui.Build)"}else{"StationDesk 4.1    /    $Role"}
 $w.Title="StationDesk   /   $($ui.Role.Text)   /   4.1"
 if ($ui.Build){$w.Title+='   /   '+$ui.Build.Substring(0,12)}
@@ -160,6 +177,11 @@ $w.Add_StateChanged({
 $w.Add_ContentRendered({try{Restore-DeskBounds4}catch{Notice $_.Exception.Message $bad}})
 $w.Add_Closing({
     param($sender,$eventArgs)
+    if ($ui.Server -and $ui.NetworkDesk.Process) {
+        $eventArgs.Cancel=$true
+        Notice 'Sender active. Minimize Server to keep sending or use Deployment > StationNet > Stop sender.' $accent
+        return
+    }
     if(@($ui.Jobs|Where-Object {$_.Kind -notin 'Routes','Roster'}).Count){
         $ui.Auto=$false;$ui.ServiceUntil=$null;$ui.Queue=$null
         Stop-ChangedSelection4

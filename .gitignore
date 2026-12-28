@@ -15,6 +15,7 @@
 !/deployment/**/*.ps1
 !/deployment/**/*.cmd
 !/deployment/**/*.py
+!/deployment/Network/*.cs
 !/management/**/*.ps1
 !/management/**/*.cmd
 !/management/**/*.cs
@@ -77,6 +78,12 @@
 !/docs/releases/v4.1.0-rc12.fix15/manuals/Manuals.sha256
 !/docs/releases/v4.1.0-rc12.fix15/receipts/Release.json
 !/docs/releases/v4.1.0-rc12.fix15/receipts/SHA256SUMS.txt
+
+# Public StationNet guide and checksums only. Local media and all kits are private.
+!/docs/releases/v4.1.0-rc12.fix15.stationnet.1/manuals/StationDesk-Network-Deployment.pdf
+!/docs/releases/v4.1.0-rc12.fix15.stationnet.1/manuals/Manuals.sha256
+!/docs/releases/v4.1.0-rc12.fix15.stationnet.1/receipts/Release.json
+!/docs/releases/v4.1.0-rc12.fix15.stationnet.1/receipts/SHA256SUMS.txt
 
 # Reviewed CS2 tournament preset, separate from Steam profiles and built bundles.
 !/management/Presets/CS2/Player/autoexec.cfg

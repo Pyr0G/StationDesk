@@ -252,6 +252,11 @@ function Tick-Maintenance4($now){
 function Tick-Studio {
     if($ui.Lock){return};$ui.Lock=$true
     try {
+        # Drain the private sender even while another page is visible.
+        if ($ui.Server -and $ui.NetworkDesk.Process) {
+            try {Update-NetworkDesk4 $ui.NetworkDesk}
+            catch {Set-NetworkState4 $ui.NetworkDesk 'Check sender status' $_.Exception.Message $bad}
+        }
         $now=Get-Date
         foreach($job in @($ui.Jobs.ToArray())){
             if(!$job.Handle.IsCompleted){continue}
